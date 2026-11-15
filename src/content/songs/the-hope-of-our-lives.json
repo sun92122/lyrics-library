@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "永恆唯一的盼望",
+      "b": "The Hope of Our Lives"
+    },
+    "tags": ["讚美之泉", "這裡有榮耀"],
+    "arrangement": [1001, 1, 2, 2, 1003, 2, 2, 1005],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=0JjM9JBIjmg"
+      }
+    ],
+    "author": "詞、曲：曾祥怡 Grace Tseng",
+    "ccli": "7025188",
+    "originalKey": "F"
+  },
+  "sections": [
+    {
+      "name": "$V",
+      "lines": [
+        {
+          "a": "有一位真神 祂名字叫耶穌",
+          "b": "There is one true God. His name is Jesus Christ"
+        },
+        {
+          "a": "祂來到這世界上 為要救贖你",
+          "b": "He has come to give you life, to save and redeem you"
+        },
+        {
+          "a": "生命的意義 盡在這福音裡",
+          "b": "The gospel brings to light the purpose of this life"
+        },
+        {
+          "a": "只要你開口呼喊 耶穌",
+          "b": "Come and call upon His name, Jesus"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "耶穌是生命 一切問題的解答",
+          "b": "We call out, Jesus, He's the answer in our lives"
+        },
+        {
+          "a": "耶穌是生命 一切黑暗的亮光",
+          "b": "We call out, Jesus, He turns darkness into light"
+        },
+        {
+          "a": "將憂傷變為喜樂 將懼怕變為力量",
+          "b": "Turns our mourning into joy and our weakness into might"
+        },
+        {
+          "a": "耶穌是永恆唯一的盼望",
+          "b": "Jesus Christ, He's the hope of our lives"
+        }
+      ]
+    },
+    {
+      "name": "$T",
+      "lines": [
+        {
+          "a": "耶穌",
+          "b": "Jesus"
+        }
+      ]
+    }
+  ]
+}
