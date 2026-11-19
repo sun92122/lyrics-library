@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "我願降服",
+      "b": "I Surrender"
+    },
+    "tags": ["約書亞樂團"],
+    "arrangement": [1001, 1, 1002, 2, 3, 4, 2, 5, 6, 1002, 7, 7, 4, 6, 1005],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=3J9CplvsURU"
+      }
+    ],
+    "author": "約書亞樂團\n詞、曲：周巽光、璽恩、孫立衡、江庭宜",
+    "originalKey": "C",
+    "bpm": 69
+  },
+  "sections": [
+    {
+      "name": "$V1",
+      "lines": [
+        {
+          "a": "靜默在深海中寂靜之間",
+          "b": "Into the deepest ocean remain silence"
+        },
+        {
+          "a": "沉浸祢愛裡 我心已甦醒",
+          "b": "Soaking in Your love, awaken my heart"
+        },
+        {
+          "a": "等待曙光灑落的地平線",
+          "b": "Waiting for sunlight up on horizon"
+        },
+        {
+          "a": "讚嘆祢作為 萬物都敬畏",
+          "b": "And praising Your works, amazed all on earth"
+        }
+      ]
+    },
+    {
+      "name": "$V2",
+      "lines": [
+        {
+          "a": "祢氣息劃出雲彩的魅力",
+          "b": "Your breath gives out all colors to the clouds"
+        },
+        {
+          "a": "繚繞山谷間 滋潤著大地",
+          "b": "Winding 'round valleys, enrich lives on earth"
+        },
+        {
+          "a": "生命綻放呼應祢的榮美",
+          "b": "All lives arise response to Your beauty"
+        },
+        {
+          "a": "讚嘆祢作為 萬物都敬畏",
+          "b": "And praising Your works, amazed all on earth"
+        }
+      ]
+    },
+    {
+      "name": "$PC",
+      "lines": [
+        {
+          "a": "我怎麼能視而不見",
+          "b": "How can I not to see"
+        },
+        {
+          "a": "祢永能我無可推諉",
+          "b": "No excuse for Your mighty power"
+        }
+      ]
+    },
+    {
+      "name": "$C1",
+      "lines": [
+        {
+          "a": "一瞥祢榮光 在至高處",
+          "b": "A glance of glory in the highest place"
+        },
+        {
+          "a": "屈膝在祢座前 我願降服",
+          "b": "Bow down at Your throne and I surrender"
+        },
+        {
+          "a": "祢奇妙充滿 受造萬物",
+          "b": "Universe is filled with Your wonder"
+        },
+        {
+          "a": "都在彰顯 祢的榮美",
+          "b": "Show Your glory and Your beauty"
+        }
+      ]
+    },
+    {
+      "name": "$PC",
+      "lines": [
+        {
+          "a": "我怎能保持沉默",
+          "b": "How can I stay in silence"
+        },
+        {
+          "a": "怎能不述說讚美",
+          "b": "Not to praise all Your wonder"
+        }
+      ]
+    },
+    {
+      "name": "$C2",
+      "lines": [
+        {
+          "a": "一瞥祢榮美 在全地上",
+          "b": "A glance of glory all over the earth"
+        },
+        {
+          "a": "托住這世界 主我願降服",
+          "b": "The power that holds the world, Lord I surrender"
+        },
+        {
+          "a": "祢氣息滲透我靈深處",
+          "b": "You breathe the breath that blows into my soul"
+        },
+        {
+          "a": "直到永遠 我獻上一切",
+          "b": "'Til forever, I give You my all"
+        }
+      ]
+    },
+    {
+      "name": "$B",
+      "lines": [
+        {
+          "a": "是祢我主 宇宙萬物源頭",
+          "b": "It's You, my Lord, You make all creation"
+        },
+        {
+          "a": "祢卻為我 放下天上所有",
+          "b": "But You, for me, give up all from heaven"
+        },
+        {
+          "a": "降生拯救 祢從死裡復活",
+          "b": "You're born, and saved, resurrected from death"
+        },
+        {
+          "a": "我願降服",
+          "b": "I surrender"
+        }
+      ]
+    }
+  ]
+}

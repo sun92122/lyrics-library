@@ -1,0 +1,140 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "祢永遠如此深愛著我",
+      "b": "More Than I Could Know"
+    },
+    "tags": ["讚美之泉", "I Believe"],
+    "arrangement": [1001, 1, 2, 1002, 1, 2, 3, 2, 4, 5, 5, 1005],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=yqIvw4KH0yY"
+      }
+    ],
+    "ccli": "7129398",
+    "author": "讚美之泉\n詞、曲：曾祥怡",
+    "originalKey": "F",
+    "bpm": 64
+  },
+  "sections": [
+    {
+      "name": "$V",
+      "lines": [
+        {
+          "a": "每滴寶血為我而流",
+          "b": "Your precious blood was shed for me"
+        },
+        {
+          "a": "每個刑罰為我承受",
+          "b": "Bearing the pain, You thought of me"
+        },
+        {
+          "a": "恩典如海 四面環繞",
+          "b": "Grace, like oceans, now surrounds me"
+        },
+        {
+          "a": "失望羞愧時 祢仍擁抱著我",
+          "b": "In my shamefulness, You chose to hold me close"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "主耶穌 祢永遠如此深愛著我",
+          "b": "Your love, it's deeper than I could ever know"
+        },
+        {
+          "a": "十架上釘痕的手",
+          "b": "On the cross, Your wounded hands"
+        },
+        {
+          "a": "告訴我 祢永不放棄我",
+          "b": "they tell me, You never let me go"
+        },
+        {
+          "a": "主耶穌 祢永遠如此深愛著我",
+          "b": "Your love, it's more than I could ever know"
+        },
+        {
+          "a": "不論是生命或死亡 困苦患難逼迫",
+          "b": "Though trials and troubles come my way, the hardships that I face"
+        },
+        {
+          "a": "都不能叫我與祢愛隔絕",
+          "b": "no, they can't ever tear me from Your love"
+        }
+      ]
+    },
+    {
+      "name": "$B",
+      "lines": [
+        {
+          "a": "何等長闊 何等高深",
+          "b": "Great is Your love, unending love"
+        },
+        {
+          "a": "天離地多高 祢愛多浩大",
+          "b": "Your love is so long, Your love is so wide"
+        },
+        {
+          "a": "無法測透 永遠無盡頭",
+          "b": "More than enough, more than I could know"
+        },
+        {
+          "a": "我要張開雙手來領受",
+          "b": "Jesus, come and fill me with Your love"
+        }
+      ]
+    },
+    {
+      "name": "$C2",
+      "lines": [
+        {
+          "a": "主耶穌 祢永遠如此深愛著我",
+          "b": "Your love, it's deeper than I could ever know"
+        },
+        {
+          "a": "十架上釘痕的手",
+          "b": "On the cross, Your wounded hands"
+        },
+        {
+          "a": "它告訴我 祢永不放棄我",
+          "b": "they tell me, You never let me go"
+        },
+        {
+          "a": "主耶穌 祢永遠如此深愛著我",
+          "b": "Your love, it's more than I could ever know"
+        },
+        {
+          "a": "不論是生命或死亡 困苦患難逼迫",
+          "b": "Though trials and troubles come my way, the hardships that I face"
+        },
+        {
+          "a": "都不能叫我與祢愛隔絕",
+          "b": "no, they can't ever tear me from Your love"
+        }
+      ]
+    },
+    {
+      "name": "$E",
+      "lines": [
+        {
+          "a": "不論是生命或死亡 困苦患難逼迫",
+          "b": "Though trials and troubles come my way, the hardships that I face"
+        },
+        {
+          "a": "都不能叫我與祢愛隔絕",
+          "b": "no, they can't ever tear me from Your love"
+        }
+      ]
+    }
+  ]
+}
