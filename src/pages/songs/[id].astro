@@ -5,17 +5,12 @@ import { SongViewContainer } from "@/components/SongViewContainer";
 import { LyricsModal } from "@/components/LyricsModal";
 import { SongAsset } from "@/components/SongAsset";
 import {
-  FileText,
-  FileSpreadsheet,
-  SquarePlay,
   Music,
-  ExternalLink,
   Download,
   ArrowLeft,
   Tag,
   Metronome,
   User,
-  Hash,
 } from "lucide-react";
 
 // export const prerender = false; // Disable prerendering for dynamic song pages
@@ -66,7 +61,7 @@ const pageTitle = `${song.meta.title.a}${song.meta.title.b ? ` (${song.meta.titl
   }
 </script>
 
-<Layout title={pageTitle} description={`詩歌歌詞與樂譜：${song.meta.title.a}`}>
+<Layout title={pageTitle} description={`詩歌歌詞：${song.meta.title.a}`}>
   <div class="space-y-8">
     <!-- Navigation Breadcrumbs & Back -->
     <div>

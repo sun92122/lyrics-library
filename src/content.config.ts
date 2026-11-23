@@ -12,13 +12,6 @@ export const sectionItemSchema = z.object({
   lines: z.array(lineItemSchema),
 });
 
-export const songScoreSchema = z.object({
-  format: z.enum(["123", "abc", "musicxml"]),
-  content: z.string(),
-  sourceKind: z.enum(["jianpu", "staff", "mixed"]).optional(),
-  defaultView: z.enum(["original", "expanded", "staff", "mixed"]).optional(),
-});
-
 export const songAssetSchema = z.object({
   type: z.enum(["pdf", "video", "audio", "slide", "youtube", "other"]),
   name: z.string(),
@@ -46,7 +39,6 @@ export const songSchema = z.object({
     arrangement: z.array(z.number()).optional(),
   }),
   sections: z.array(sectionItemSchema),
-  score: songScoreSchema.optional(),
 });
 
 export const librarySchema = z.object({
@@ -92,7 +84,6 @@ export const collections = {
 
 export type LineItem = z.infer<typeof lineItemSchema>;
 export type SectionItem = z.infer<typeof sectionItemSchema>;
-export type SongScore = z.infer<typeof songScoreSchema>;
 export type SongAsset = z.infer<typeof songAssetSchema>;
 export type SongData = z.infer<typeof songSchema>;
 export type SongWithId = SongData & { id: string };

@@ -1,7 +1,6 @@
 ---
 import { render, getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
-import { ArrowLeft, Music } from "lucide-react";
 
 export async function getStaticPaths() {
   const docsEntries = await getCollection("post");

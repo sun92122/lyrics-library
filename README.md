@@ -1,16 +1,12 @@
 # Lyrics Library
 
-基於 **Astro + TypeScript + Tailwind CSS** 打造的現代化靜態詩歌歌詞與敬拜管理平台。全站採 **純靜態站點生成 (SSG)** 與 **客戶端零後端 (Zero-Backend)** 架構，兼具極致載入效能、和弦對齊排版、即時調性變換，以及敬拜主領專用的歌單排程工具。
+基於 **Astro + TypeScript + Tailwind CSS** 打造的現代化靜態詩歌歌詞與敬拜管理平台。全站採 **純靜態站點生成 (SSG)** 與 **客戶端零後端 (Zero-Backend)** 架構，兼具極致載入效能、多語言排版、即時調性變換，以及敬拜主領專用的歌單排程工具。
 
 ## 1. 核心設計理念與特性
 
 - **單一真實資料來源 (Single Source of Truth)**：
 
   每首詩歌以單一結構化 JSON 存放，前端自動派生單語、雙語、分段、未分段等多種排列，避免冗餘維護。
-
-- **字元級和弦錨定 (Character-Anchored Chords)**：
-
-  和弦精準綁定於主語言的字元索引（支援超出歌詞長度的句尾小節與間奏標註）。
 
 - **即時升降調與網址雙向同步 (Key Transposition & Two-Way URL Sync)**：
 
@@ -43,7 +39,7 @@
           ▼ (Astro SSG 建置期預渲染)
 [ 靜態頁面 (SSG) ]
 ├── /                                # 首頁：全文檢索、標籤過濾、熱門歌庫
-├── /songs/[id]                      # 單曲頁：四態歌詞、和弦對齊、升降調控制、附件下載
+├── /songs/[id]                      # 單曲頁：四態歌詞、升降調控制、附加資源
 ├── /libraries                       # 靜態子歌曲庫總覽
 └── /libraries/[id]                  # 特定子歌曲庫聚合瀏覽與整本匯出
 
@@ -87,15 +83,9 @@ export const KEY_ALIASES: Record<string, string> = {
 型態定義：
 
 ```typescript
-export interface ChordItem {
-  index: number; // 綁定於主語言 (a) 的字元索引 (0-based；允許 >= a.length 用於句尾延音)
-  chord: string; // 和弦名稱 (例: "G", "Em7", "D/F#")
-}
-
 export interface LineItem {
   a: string; // 語言 A (主語言歌詞，必要)
   b?: string; // 語言 B (次語言歌詞，選填)
-  chords?: ChordItem[]; // 該行和弦配置清單 (由小到大排序)
 }
 
 export interface SongSchema {
@@ -113,69 +103,54 @@ export interface SongSchema {
     bpm?: number; // 速度
     author?: string; // 詞曲作者 / 版權資訊
     ccli?: string; // CCLI 歌曲編號
-    tags: string[]; // 主題分類標籤 (例: ["讚美", "恩典"])
-    arrangement?: number[]; // 預設歌序編排 (1~n: sections[0~n-1], 1001~1005: EX_FLOWS)
+    tags: string[]; // 標籤分類 (例: ["青年詩歌", "讚美"])
     assets?: Array<{
-      type: "sheet" | "ppt" | "audio" | "external";
-      name: string; // 資源檔案名稱
-      url: string; // 檔案路徑 (/assets/...) 或外部連結
-      size?: string; // 檔案大小標記
+      type: "pdf" | "video" | "audio" | "slide" | "youtube" | "other";
+      name: string;
+      url: string;
+      size?: string;
     }>;
+    arrangement?: number[]; // 預設歌序流程 (1~n: sections, 1001~1005: EX_FLOWS)
   };
   sections: Array<{
-    type: "verse" | "chorus" | "bridge" | "pre-chorus" | "tag" | "outro";
-    index?: number; // 段落序號 (例: 1, 2)
+    name: string; // 段落代碼 (例: "$V1", "$C", "$B")
     lines: LineItem[];
   }>;
 }
 ```
 
-JSON 範例（`amazing-grace.json`）：
+完整 JSON 範例：
 
 ```json
 {
   "meta": {
-    "languages": { "a": "中文", "b": "English" },
+    "languages": { "a": "zh", "b": "en" },
     "title": { "a": "奇異恩典", "b": "Amazing Grace" },
     "originalKey": "G",
     "bpm": 72,
-    "tags": ["讚美", "傳統聖詩"],
+    "author": "John Newton (1779)",
+    "ccli": "27136",
+    "tags": ["經典聖詩", "恩典", "救贖"],
+    "arrangement": [1001, 1, 2, 1005],
     "assets": [
       {
-        "type": "ppt",
-        "name": "投影片 (PPTX)",
-        "url": "/assets/ppt/amazing-grace.pptx",
-        "size": "1.2 MB"
-      },
-      {
-        "type": "sheet",
-        "name": "簡譜 (PDF)",
-        "url": "/assets/sheets/amazing-grace.pdf"
+        "type": "youtube",
+        "name": "官方 MV",
+        "url": "https://www.youtube.com/watch?v=..."
       }
     ]
   },
   "sections": [
     {
-      "type": "verse",
-      "index": 1,
+      "name": "$V1",
       "lines": [
         {
           "a": "奇異恩典，何等甘甜，",
-          "b": "Amazing grace! How sweet the sound",
-          "chords": [
-            { "index": 0, "chord": "G" },
-            { "index": 4, "chord": "C" },
-            { "index": 6, "chord": "G" },
-            { "index": 12, "chord": "D7" }
-          ]
+          "b": "Amazing grace! How sweet the sound"
         },
         {
           "a": "我罪已得赦免；",
-          "b": "That saved a wretch like me!",
-          "chords": [
-            { "index": 0, "chord": "G" },
-            { "index": 4, "chord": "Em" }
-          ]
+          "b": "That saved a wretch like me!"
         }
       ]
     }
@@ -241,28 +216,21 @@ https://lyrics.example.com/playlist#data=N4IgJgpgFghgzhASgQwDYFcDOAnA9gOwGMBXCAF
 
 在單曲頁面提供「語言切換」與「排版模式」二維控制器，即時重新繪製：
 
-- **語言切換**： `主語言 (a)` / `次語言 (b)` / `雙語對照 (a+b)`
+- **語言切換**： `主語言 (a)` / `雙語對照 (a+b)`
 
 - **排版模式**： `分段標記模式 (Segmented)` / `連續流暢模式 (Continuous)`
 
 - **一鍵拷貝工具**：
   - 點擊「複製歌詞」按鈕，立即將當前檢視格式拷貝至剪貼簿。
+  - 支援 ProPresenter 等專用格式匯出。
 
-  - 支援專用格式匯出（如：投影簡報專用分頁格式、歌單通知純文字大綱）。
-
-### 4.2 和弦渲染與字元索引對齊規則
-
-- **字中對齊**： `0 <= index < a.length`，和弦精確顯示於主語言對應文字上方。
-- **句尾延音／小節過門**： `index >= a.length`，前端在文字尾端動態補足間隔空白，確保和弦置於歌詞後方。
-- **次語言位置**： 次語言 `b` 置於最底層作為對照，不影響和弦與主語言字元的水平對齊座標。
-
-### 4.3 升降調控制與 URL 同步機制
+### 4.2 升降調控制與 URL 同步機制
 
 - **載入規則**： 優先讀取 URL 參數 `?key={KeyName}`；若無參數則使用 `meta.originalKey`。
-- **互動升降**： 點擊 `♭ -1` / `♯ +1` 按鈕時，依 12 半音環推算和弦與調性名稱。
+- **互動升降**： 點擊 `♭ -1` / `♯ +1` 按鈕時，依 12 半音環推算調性名稱。
 - **網址更新**： 使用 `history.replaceState` 靜默更新網址，不中斷音訊或觸發整頁重載；回到原調時自動清除 `?key` 參數。
 
-### 4.4 維護者工具 (Visual Builders)
+### 4.3 維護者工具 (Visual Builders)
 
 1. 歌曲庫生成器 (`/tools/library-builder`)：
    - 左欄搜尋勾選 500 首詩歌，右欄拖曳調整順序。
@@ -271,6 +239,10 @@ https://lyrics.example.com/playlist#data=N4IgJgpgFghgzhASgQwDYFcDOAnA9gOwGMBXCAF
 2. 活動歌單生成器 (`/tools/playlist-builder`)：
    - 搜尋曲目加入排程，針對個別曲目覆寫指定調性、流程標籤與備註。
    - 序列化並壓縮資料，一鍵複製分享網址、生成 QR Code 或導出通訊軟體通知格式。
+
+3. 歌詞檔案建立工具 (`/tools/song-builder`)：
+   - 輸入或貼上歌詞文字，自動切分段落並即時預覽。
+   - 支援拖曳現有歌曲 JSON 進行修改與一鍵下載。
 
 ## 5. 開發與部署指南
 
@@ -299,43 +271,26 @@ pnpm preview
 
 本系統為純靜態 HTML/JS/CSS，相容各主流靜態託管服務：
 
-- Cloudflare Pages (建議)：
-  - Framework Preset： `Astro`
-  - Build Command： `pnpm build`
-  - Build Output Directory： `dist`
-  - 環境變數：
-    - `NODE_VERSION`: `20`
+- **Cloudflare Pages**： 建置指令 `pnpm build`，輸出目錄 `dist`
+- **Vercel / Netlify**： 自動偵測 Astro 專案架構並配置
+- **GitHub Pages**： 透過 `.github/workflows/deploy.yml` 進行自動化 CI/CD 部署
 
-- GitHub Pages：
-  - 於 Repository 設定中將 Pages Source 設定為 GitHub Actions。
-
-### 5.3 CI/CD 自動化守門工作流 (`.github/workflows/deploy.yml`)
-
-每次發起 Pull Request 或合併至 `main` 分支時，自動執行資料完整性檢查，杜絕格式錯誤的 JSON 上線：
+部署工作流程範例：
 
 ```yaml
-name: CI & Deployment
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 jobs:
-  validate-and-build:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: "pnpm"
@@ -359,7 +314,7 @@ jobs:
 
 1. **新增單曲**：
    - 於 `src/content/songs/` 目錄建立 `{song-id}.json`。
-   - 欄位必須嚴格符合 `SongSchema`，確認字元和弦 `index` 自 `0` 起算。
+   - 欄位必須嚴格符合 `SongSchema`。
 
 2. **新增/更新子歌曲庫**：
    - 前往本機或線上環境的 `/tools/library-builder` 頁面。

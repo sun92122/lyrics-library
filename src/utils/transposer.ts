@@ -17,18 +17,18 @@ export function normalizeNote(note: string): KeyName | string {
 }
 
 /**
- * Parses the root note and modifier/suffix of a chord token or key name.
- * E.g., "Em7" -> { root: "E", suffix: "m7" }
+ * Parses the root note and modifier/suffix of a key name.
+ * E.g., "Em" -> { root: "E", suffix: "m" }
  * "#Fm" -> { root: "F#", suffix: "m" }
  * "♭B" -> { root: "Bb", suffix: "" }
  */
-export function parseRootAndSuffix(chordPart: string): { root: string; suffix: string } {
-  if (!chordPart) return { root: '', suffix: '' };
-  const ascii = chordPart.trim().replace(/♯/g, "#").replace(/♭/g, "b");
+export function parseRootAndSuffix(keyPart: string): { root: string; suffix: string } {
+  if (!keyPart) return { root: '', suffix: '' };
+  const ascii = keyPart.trim().replace(/♯/g, "#").replace(/♭/g, "b");
   const suffixForm = ascii.replace(/^([#b])([A-G])(.*)$/, "$2$1$3");
   const match = suffixForm.match(/^([A-G][#b]?)(.*)$/);
   if (!match) {
-    return { root: chordPart, suffix: '' };
+    return { root: keyPart, suffix: '' };
   }
   return {
     root: match[1],
@@ -48,27 +48,6 @@ export function transposeNote(note: string, semitones: number): string {
   }
   const newIndex = ((index + semitones) % 12 + 12) % 12;
   return CHROMATIC_SCALE[newIndex];
-}
-
-/**
- * Transposes a single chord string (supports slash chords like D/F#, Em7, Asus4).
- */
-export function transposeChord(chord: string, semitones: number): string {
-  if (!chord || semitones % 12 === 0) return chord;
-
-  // Handle slash chords like D/F# or Am7/G
-  if (chord.includes('/')) {
-    const parts = chord.split('/');
-    const mainChord = transposeChord(parts[0], semitones);
-    const bassNote = transposeNote(parts[1], semitones);
-    return `${mainChord}/${bassNote}`;
-  }
-
-  const { root, suffix } = parseRootAndSuffix(chord);
-  if (!root) return chord;
-
-  const transposedRoot = transposeNote(root, semitones);
-  return `${transposedRoot}${suffix}`;
 }
 
 /**
