@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import { SearchPanel } from "@/components/SearchPanel";
+import { LyricsModal } from "@/components/LyricsModal";
 import { buildSearchDocs, extractSortedTags } from "@/utils/searchIndex";
 import { BookOpen, SlidersHorizontal } from "lucide-react";
 
@@ -53,5 +54,8 @@ const initialTags = extractSortedTags(searchDocs);
         initialTags={initialTags}
       />
     </section>
+
+    <!-- ProPresenter Advanced Export Modal -->
+    <LyricsModal client:only="react" />
   </div>
 </Layout>

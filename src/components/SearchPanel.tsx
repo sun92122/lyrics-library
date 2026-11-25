@@ -1,11 +1,33 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import MiniSearch from "minisearch";
+import * as ContextMenu from "@radix-ui/react-context-menu";
 import {
   extractSortedTags,
   type SearchDoc,
   type TagCount,
 } from "@/utils/searchIndex";
-import { Search, X, Music, ArrowRight, Sparkles, Filter } from "lucide-react";
+import type { SongData } from "@/content.config";
+import { getLanguageCode, getLanguageName } from "@/constants/languages";
+import {
+  currentSong,
+  flow,
+  proPresenterExportModalOpen,
+} from "@/stores/settings";
+import {
+  Search,
+  X,
+  Music,
+  ArrowRight,
+  Sparkles,
+  Filter,
+  Download,
+  SlidersHorizontal,
+  Copy,
+  Link2,
+  ExternalLink,
+  Check,
+  AlertCircle,
+} from "lucide-react";
 
 export interface SearchPanelProps {
   /** Pre-sorted initial search documents generated during SSR. */
@@ -18,6 +40,34 @@ const normalizeTerm = (term: string) => {
   return term.replace(/[祢妳]/g, "你").replace(/[祂牠]/g, "他");
 };
 
+const formatLanguageBadge = (languages?: { a: string; b?: string }) => {
+  if (!languages?.a) return "";
+  const primary = getLanguageCode(languages.a).toUpperCase();
+  const secondary = languages.b?.trim()
+    ? getLanguageCode(languages.b).toUpperCase()
+    : "";
+  return secondary ? `${primary} / ${secondary}` : primary;
+};
+
+const formatLanguageTooltip = (languages?: { a: string; b?: string }) => {
+  if (!languages?.a) return "";
+  const primary = getLanguageName(languages.a);
+  const secondary = languages.b?.trim() ? getLanguageName(languages.b) : "";
+  return secondary ? `${primary} / ${secondary}` : primary;
+};
+
+const triggerFileDownload = (blobPart: BlobPart, filename: string) => {
+  const blob = new Blob([blobPart], { type: "application/octet-stream" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
 export const SearchPanel: React.FC<SearchPanelProps> = ({
   initialDocs,
   initialTags,
@@ -25,7 +75,104 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [bilingualMode, setBilingualMode] = useState(0); // 0: All, 1: A and B, -1: A only
+  const [toast, setToast] = useState<{
+    message: string;
+    isError?: boolean;
+  } | null>(null);
+  const songCacheRef = useRef<Map<string, SongData>>(new Map());
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const docs = initialDocs;
+
+  const showToast = (message: string, isError = false) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({ message, isError });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3000);
+  };
+
+  const fetchSongData = async (songId: string): Promise<SongData> => {
+    const cached = songCacheRef.current.get(songId);
+    if (cached) return cached;
+
+    const response = await fetch(`/songs/${encodeURIComponent(songId)}.json`);
+    if (!response.ok) {
+      throw new Error(`無法載入歌曲資料 (${response.status})`);
+    }
+    const data = (await response.json()) as SongData;
+    songCacheRef.current.set(songId, data);
+    return data;
+  };
+
+  const handleQuickProDownload = async (
+    song: SearchDoc,
+    includeLanguage2: boolean,
+  ) => {
+    try {
+      const [songData, { getProFormat, getProFile }] = await Promise.all([
+        fetchSongData(song.id),
+        import("@/utils/propresenterFormatter"),
+      ]);
+      const proFormat = getProFormat(songData, { includeLanguage2 });
+      const proFile = getProFile(proFormat);
+      const hasSecondary = Boolean(song.lyricsB);
+      const suffix = !includeLanguage2 && hasSecondary ? " (單語)" : "";
+      const filename = `${songData.meta.title.a}${suffix}.pro`;
+      triggerFileDownload(proFile, filename);
+      showToast(`已下載 ${filename}`);
+    } catch (err: unknown) {
+      console.error(err);
+      const message =
+        err instanceof Error ? err.message : "下載失敗，請稍後再試。";
+      showToast(message, true);
+    }
+  };
+
+  const handleOpenAdvancedExport = async (song: SearchDoc) => {
+    try {
+      const songData = await fetchSongData(song.id);
+      flow.set(undefined);
+      currentSong.set(songData);
+      proPresenterExportModalOpen.set(true);
+    } catch (err: unknown) {
+      console.error(err);
+      const message =
+        err instanceof Error ? err.message : "無法開啟匯出視窗，請稍後再試。";
+      showToast(message, true);
+    }
+  };
+
+  const handleCopyLyrics = async (song: SearchDoc) => {
+    try {
+      const songData = await fetchSongData(song.id);
+      const text = songData.sections
+        .map((sec) => {
+          const lines = sec.lines
+            .map((line) => (line.b ? `${line.a}\n${line.b}` : line.a))
+            .join("\n");
+          return `[${sec.name}]\n${lines}`;
+        })
+        .join("\n\n");
+      await navigator.clipboard.writeText(text);
+      showToast(`已複製「${song.titleA}」歌詞`);
+    } catch (err: unknown) {
+      console.error(err);
+      showToast("複製歌詞失敗，請確認瀏覽器剪貼簿權限。", true);
+    }
+  };
+
+  const handleCopyLink = async (song: SearchDoc) => {
+    try {
+      const url = `${window.location.origin}/songs/${song.id}`;
+      await navigator.clipboard.writeText(url);
+      showToast(`已複製「${song.titleA}」連結`);
+    } catch (err: unknown) {
+      console.error(err);
+      showToast("複製連結失敗，請確認瀏覽器剪貼簿權限。", true);
+    }
+  };
 
   // Use pre-sorted SSR tags when provided, with deterministic fallback
   const allTags = useMemo(() => {
@@ -221,65 +368,148 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
       {/* Results Cards Grid */}
       {filteredResults.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredResults.map((song) => (
-            <a
-              key={song.id}
-              href={`/songs/${song.id}`}
-              className="group p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-2.5">
-                <div>
-                  <div className="font-bold text-lg text-slate-900 group-hover:text-indigo-600 transition-colors">
-                    {song.titleA}
-                  </div>
-                  {song.titleB && (
-                    <div className="text-sm text-slate-400 font-normal">
-                      {song.titleB}
+          {filteredResults.map((song) => {
+            const hasBilingual = Boolean(song.lyricsB);
+            const langBadge = formatLanguageBadge(song.languages);
+            const langTooltip = formatLanguageTooltip(song.languages);
+
+            return (
+              <ContextMenu.Root key={song.id} modal={false}>
+                <ContextMenu.Trigger asChild>
+                  <a
+                    href={`/songs/${song.id}`}
+                    className="group p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all flex flex-col justify-between"
+                  >
+                    <div className="space-y-2.5">
+                      <div>
+                        <div className="font-bold text-lg text-slate-900 group-hover:text-indigo-600 transition-colors">
+                          {song.titleA}
+                        </div>
+                        {song.titleB && (
+                          <div className="text-sm text-slate-400 font-normal">
+                            {song.titleB}
+                          </div>
+                        )}
+                      </div>
+
+                      {song.author && (
+                        <div className="text-xs text-slate-500 truncate line-clamp-2 whitespace-pre-line">
+                          {song.author}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {song.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className={`px-2 py-0.5 rounded-md text-xs font-medium ${
+                              selectedTag === tag
+                                ? "bg-indigo-100 text-indigo-800 font-semibold"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  )}
-                </div>
 
-                {song.author && (
-                  <div className="text-xs text-slate-500 truncate line-clamp-2 whitespace-pre-line">
-                    {song.author}
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {song.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className={`px-2 py-0.5 rounded-md text-xs font-medium ${
-                        selectedTag === tag
-                          ? "bg-indigo-100 text-indigo-800 font-semibold"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
+                    <div className="flex items-center justify-between gap-2 pt-4 mt-3 border-t border-slate-100 text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {song.bpm && (
+                          <span className="font-mono bg-slate-100 px-2 py-0.5 rounded">
+                            {song.bpm} BPM
+                          </span>
+                        )}
+                        {song.originalKey && (
+                          <span className="font-mono bg-slate-100 px-2 py-0.5 rounded">
+                            {song.originalKey} key
+                          </span>
+                        )}
+                        {langBadge && (
+                          <span
+                            title={langTooltip}
+                            className="font-mono bg-slate-100 px-2 py-0.5 rounded"
+                          >
+                            {langBadge}
+                          </span>
+                        )}
+                      </div>
+                      <span className="shrink-0 flex items-center gap-1 font-medium text-indigo-600 group-hover:translate-x-0.5 transition-transform">
+                        查看 <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </a>
+                </ContextMenu.Trigger>
+                <ContextMenu.Portal>
+                  <ContextMenu.Content
+                    onCloseAutoFocus={(e) => e.preventDefault()}
+                    className="bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 min-w-[220px] px-1.5 z-50"
+                  >
+                    <ContextMenu.Item
+                      disabled={!hasBilingual}
+                      onSelect={() => handleQuickProDownload(song, true)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-slate-700 rounded-lg cursor-pointer select-none outline-none data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-700 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none"
                     >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>
+                        下載雙語 ProPresenter (.pro)
+                        {!hasBilingual && (
+                          <span className="text-xs text-slate-400 ml-1">
+                            (無雙語)
+                          </span>
+                        )}
+                      </span>
+                    </ContextMenu.Item>
+                    <ContextMenu.Item
+                      onSelect={() => handleQuickProDownload(song, false)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-slate-700 rounded-lg cursor-pointer select-none outline-none data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-700"
+                    >
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>下載單語 ProPresenter (.pro)</span>
+                    </ContextMenu.Item>
+                    <ContextMenu.Item
+                      onSelect={() => handleOpenAdvancedExport(song)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-slate-700 rounded-lg cursor-pointer select-none outline-none data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-700"
+                    >
+                      <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                      <span>自訂匯出 ProPresenter...</span>
+                    </ContextMenu.Item>
 
-              <div className="flex items-center justify-between pt-4 mt-3 border-t border-slate-100 text-xs text-slate-500">
-                <div>
-                  {song.bpm && (
-                    <span className="font-mono bg-slate-100 px-2 py-0.5 rounded">
-                      {song.bpm} BPM
-                    </span>
-                  )}
-                  {song.originalKey && (
-                    <span className="ml-2 font-mono bg-slate-100 px-2 py-0.5 rounded">
-                      {song.originalKey} key
-                    </span>
-                  )}
-                </div>
-                <span className="flex items-center gap-1 font-medium text-indigo-600 group-hover:translate-x-0.5 transition-transform">
-                  查看 <ArrowRight className="w-3 h-3" />
-                </span>
-              </div>
-            </a>
-          ))}
+                    <ContextMenu.Separator className="my-1 border-t border-slate-100" />
+
+                    <ContextMenu.Item
+                      onSelect={() => handleCopyLyrics(song)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-slate-700 rounded-lg cursor-pointer select-none outline-none data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-700"
+                    >
+                      <Copy className="w-4 h-4 shrink-0" />
+                      <span>複製純文字歌詞</span>
+                    </ContextMenu.Item>
+                    <ContextMenu.Item
+                      onSelect={() => handleCopyLink(song)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-slate-700 rounded-lg cursor-pointer select-none outline-none data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-700"
+                    >
+                      <Link2 className="w-4 h-4 shrink-0" />
+                      <span>複製歌曲連結</span>
+                    </ContextMenu.Item>
+                    <ContextMenu.Item
+                      onSelect={() =>
+                        window.open(
+                          `/songs/${song.id}`,
+                          "_blank",
+                          "noopener,noreferrer",
+                        )
+                      }
+                      className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-slate-700 rounded-lg cursor-pointer select-none outline-none data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-700"
+                    >
+                      <ExternalLink className="w-4 h-4 shrink-0" />
+                      <span>在新分頁開啟</span>
+                    </ContextMenu.Item>
+                  </ContextMenu.Content>
+                </ContextMenu.Portal>
+              </ContextMenu.Root>
+            );
+          })}
         </div>
       ) : (
         <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 space-y-3">
@@ -300,6 +530,25 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
             <Sparkles className="w-3.5 h-3.5" />
             <span>重設所有過濾條件</span>
           </button>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg border text-sm font-medium transition-all ${
+            toast.isError
+              ? "bg-rose-50 text-rose-800 border-rose-200"
+              : "bg-slate-900 text-white border-slate-800"
+          }`}
+        >
+          {toast.isError ? (
+            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+          ) : (
+            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
+          <span>{toast.message}</span>
         </div>
       )}
     </div>

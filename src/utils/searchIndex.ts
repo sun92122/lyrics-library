@@ -2,6 +2,10 @@ export interface SearchDoc {
   id: string;
   titleA: string;
   titleB: string;
+  languages: {
+    a: string;
+    b?: string | undefined;
+  };
   originalKey: string;
   bpm?: number | undefined;
   tags: string[];
@@ -16,6 +20,10 @@ export interface SongEntryLike {
   id: string;
   data: {
     meta: {
+      languages: {
+        a: string;
+        b?: string | undefined;
+      };
       title: {
         a: string;
         b?: string | undefined;
@@ -72,6 +80,10 @@ export function buildSearchDocs(songs: readonly SongEntryLike[]): SearchDoc[] {
         id: song.id,
         titleA: song.data.meta.title.a,
         titleB: song.data.meta.title.b || "",
+        languages: {
+          a: song.data.meta.languages?.a || "zh",
+          b: song.data.meta.languages?.b || undefined,
+        },
         originalKey: song.data.meta.originalKey || "",
         bpm: song.data.meta.bpm,
         tags: song.data.meta.tags || [],
