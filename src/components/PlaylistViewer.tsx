@@ -16,7 +16,6 @@ import {
 import {
   analyzeYoutubeUrl,
   buildAutoYoutubePlaylist,
-  formatSecondsDisplay,
 } from "@/utils/youtube";
 import { YoutubePreview } from "@/components/YoutubePreview";
 import {
@@ -101,31 +100,6 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
     : autoYoutube?.externalUrl || null;
   const hasInvalidCustomYoutube =
     isYoutubeEnabled && Boolean(customYoutubeRawUrl) && !customYoutube;
-
-  const activeTimeRange = customYoutube
-    ? customYoutube.startSeconds !== undefined ||
-      customYoutube.endSeconds !== undefined
-      ? {
-          start: customYoutube.startSeconds,
-          end: customYoutube.endSeconds,
-        }
-      : null
-    : autoYoutube?.tracks[0] &&
-        (autoYoutube.tracks[0].startSeconds !== undefined ||
-          autoYoutube.tracks[0].endSeconds !== undefined)
-      ? {
-          start: autoYoutube.tracks[0].startSeconds,
-          end: autoYoutube.tracks[0].endSeconds,
-        }
-      : null;
-
-  const activeTimeRangeLabel = activeTimeRange
-    ? `${activeTimeRange.start !== undefined ? formatSecondsDisplay(activeTimeRange.start) : "0:00"}${
-        activeTimeRange.end !== undefined
-          ? ` – ${formatSecondsDisplay(activeTimeRange.end)}`
-          : " 起"
-      }`
-    : null;
 
   // Decode hash on mount and hashchange
   useEffect(() => {
@@ -449,9 +423,9 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
               title={`${payload.t || "敬拜歌單"} - YouTube 播放列表`}
               statusDetail={
                 customYoutube
-                  ? `正在載入自訂 YouTube ${customYoutube.kind === "playlist" ? "播放清單" : "影片"}${activeTimeRangeLabel ? `（區間 ${activeTimeRangeLabel}）` : ""}`
+                  ? `正在載入自訂 YouTube ${customYoutube.kind === "playlist" ? "播放清單" : "影片"}`
                   : autoYoutube
-                    ? `正在載入自動彙整清單 · 共 ${autoYoutube.tracks.length} 首${activeTimeRangeLabel ? `（首曲區間 ${activeTimeRangeLabel}）` : ""}`
+                    ? `正在載入自動彙整清單 · 共 ${autoYoutube.tracks.length} 首`
                     : undefined
               }
             />

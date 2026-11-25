@@ -31,10 +31,6 @@ import {
 import {
   analyzeYoutubeUrl,
   buildAutoYoutubePlaylist,
-  extractYoutubeTimeFields,
-  formatSecondsDisplay,
-  parseYoutubeTimeInput,
-  updateYoutubeUrlTimeParams,
 } from "@/utils/youtube";
 import { YoutubePreview } from "@/components/YoutubePreview";
 import {
@@ -53,7 +49,6 @@ import {
   ListVideo,
   X,
   AlertCircle,
-  Clock,
 } from "lucide-react";
 
 export interface PlaylistBuilderProps {
@@ -70,11 +65,6 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
   const [customYoutubeUrl, setCustomYoutubeUrl] = useState("");
   const [committedCustomYoutubeUrl, setCommittedCustomYoutubeUrl] =
     useState("");
-  const [ytStartDraft, setYtStartDraft] = useState("");
-  const [ytEndDraft, setYtEndDraft] = useState("");
-  const [committedYtStartDraft, setCommittedYtStartDraft] = useState("");
-  const [committedYtEndDraft, setCommittedYtEndDraft] = useState("");
-  const [ytTimeError, setYtTimeError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -103,20 +93,6 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
             typeof decoded.ytUrl === "string" ? decoded.ytUrl : "";
           setCustomYoutubeUrl(loadedYtUrl);
           setCommittedCustomYoutubeUrl(loadedYtUrl);
-          const loadedTimes = extractYoutubeTimeFields(loadedYtUrl);
-          const nextStart =
-            loadedTimes.startSeconds !== undefined
-              ? String(loadedTimes.startSeconds)
-              : "";
-          const nextEnd =
-            loadedTimes.endSeconds !== undefined
-              ? String(loadedTimes.endSeconds)
-              : "";
-          setYtStartDraft(nextStart);
-          setYtEndDraft(nextEnd);
-          setCommittedYtStartDraft(nextStart);
-          setCommittedYtEndDraft(nextEnd);
-          setYtTimeError(null);
         }
       }
     }
@@ -261,206 +237,18 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
     if (!trimmed) {
       setCustomYoutubeUrl("");
       setCommittedCustomYoutubeUrl("");
-      setYtStartDraft("");
-      setYtEndDraft("");
-      setCommittedYtStartDraft("");
-      setCommittedYtEndDraft("");
-      setYtTimeError(null);
       return;
     }
 
     const analysis = analyzeYoutubeUrl(trimmed);
-    if (!analysis.target) {
-      setCommittedCustomYoutubeUrl(trimmed);
-      setYtTimeError(null);
-      return;
-    }
-
-    const prevTimes = extractYoutubeTimeFields(committedCustomYoutubeUrl);
-    const prevHadTime =
-      prevTimes.startSeconds !== undefined ||
-      prevTimes.endSeconds !== undefined;
-    const rawHasTime =
-      analysis.target.startSeconds !== undefined ||
-      analysis.target.endSeconds !== undefined;
-
-    if (rawHasTime) {
-      const canonicalUrl = analysis.target.externalUrl;
-      const nextStart =
-        analysis.target.startSeconds !== undefined
-          ? String(analysis.target.startSeconds)
-          : "";
-      const nextEnd =
-        analysis.target.endSeconds !== undefined
-          ? String(analysis.target.endSeconds)
-          : "";
-      setCustomYoutubeUrl(canonicalUrl);
-      setCommittedCustomYoutubeUrl(canonicalUrl);
-      setYtStartDraft(nextStart);
-      setYtEndDraft(nextEnd);
-      setCommittedYtStartDraft(nextStart);
-      setCommittedYtEndDraft(nextEnd);
-      setYtTimeError(null);
-      return;
-    }
-
-    if (!prevHadTime && (ytStartDraft.trim() || ytEndDraft.trim())) {
-      const startRes = parseYoutubeTimeInput(ytStartDraft, {
-        allowZeroAsUnset: true,
-      });
-      const endRes = parseYoutubeTimeInput(ytEndDraft, {
-        allowZeroAsUnset: false,
-      });
-      if (startRes.error) {
-        setCommittedCustomYoutubeUrl(analysis.target.externalUrl);
-        setYtTimeError(startRes.error);
-        setCommittedYtStartDraft(ytStartDraft);
-        setCommittedYtEndDraft(ytEndDraft);
-        return;
-      }
-      if (endRes.error) {
-        setCommittedCustomYoutubeUrl(analysis.target.externalUrl);
-        setYtTimeError(endRes.error);
-        setCommittedYtStartDraft(ytStartDraft);
-        setCommittedYtEndDraft(ytEndDraft);
-        return;
-      }
-      const updated = updateYoutubeUrlTimeParams(
-        analysis.target.externalUrl,
-        startRes.seconds,
-        endRes.seconds,
-      );
-      if (updated.error || !updated.nextUrl) {
-        setCommittedCustomYoutubeUrl(analysis.target.externalUrl);
-        setYtTimeError(updated.error || "時間設定無效");
-        setCommittedYtStartDraft(ytStartDraft);
-        setCommittedYtEndDraft(ytEndDraft);
-        return;
-      }
-      const normalizedStart =
-        startRes.seconds === undefined ? "" : ytStartDraft.trim();
-      const normalizedEnd = ytEndDraft.trim();
-      setCustomYoutubeUrl(updated.nextUrl);
-      setCommittedCustomYoutubeUrl(updated.nextUrl);
-      setYtStartDraft(normalizedStart);
-      setYtEndDraft(normalizedEnd);
-      setCommittedYtStartDraft(normalizedStart);
-      setCommittedYtEndDraft(normalizedEnd);
-      setYtTimeError(null);
-      return;
-    }
-
-    const canonicalUrl = analysis.target.externalUrl;
-    setCustomYoutubeUrl(canonicalUrl);
-    setCommittedCustomYoutubeUrl(canonicalUrl);
-    setYtStartDraft("");
-    setYtEndDraft("");
-    setCommittedYtStartDraft("");
-    setCommittedYtEndDraft("");
-    setYtTimeError(null);
-  };
-
-  const handleYoutubeTimeDraftChange = (
-    field: "start" | "end",
-    value: string,
-  ) => {
-    const nextStart = field === "start" ? value : ytStartDraft;
-    const nextEnd = field === "end" ? value : ytEndDraft;
-    if (field === "start") {
-      setYtStartDraft(value);
-    } else {
-      setYtEndDraft(value);
-    }
-
-    if (!customYoutubeUrl.trim()) return;
-    const startRes = parseYoutubeTimeInput(nextStart, {
-      allowZeroAsUnset: true,
-    });
-    const endRes = parseYoutubeTimeInput(nextEnd, {
-      allowZeroAsUnset: false,
-    });
-    if (startRes.error || endRes.error) return;
-
-    const updated = updateYoutubeUrlTimeParams(
-      customYoutubeUrl,
-      startRes.seconds,
-      endRes.seconds,
-    );
-    if (updated.nextUrl && !updated.error) {
-      setCustomYoutubeUrl(updated.nextUrl);
-    }
-  };
-
-  const commitYoutubeTimeBlur = () => {
-    const trimmedStart = ytStartDraft.trim();
-    const trimmedEnd = ytEndDraft.trim();
-
-    const startRes = parseYoutubeTimeInput(trimmedStart, {
-      allowZeroAsUnset: true,
-    });
-    if (startRes.error) {
-      setYtTimeError(startRes.error);
-      setCommittedYtStartDraft(trimmedStart);
-      setCommittedYtEndDraft(trimmedEnd);
-      return;
-    }
-
-    const endRes = parseYoutubeTimeInput(trimmedEnd, {
-      allowZeroAsUnset: false,
-    });
-    if (endRes.error) {
-      setYtTimeError(endRes.error);
-      setCommittedYtStartDraft(trimmedStart);
-      setCommittedYtEndDraft(trimmedEnd);
-      return;
-    }
-
-    if (
-      startRes.seconds !== undefined &&
-      endRes.seconds !== undefined &&
-      endRes.seconds <= startRes.seconds
-    ) {
-      setYtTimeError(
-        `結束時間（${endRes.seconds} 秒）必須大於開始時間（${startRes.seconds} 秒）`,
-      );
-      setCommittedYtStartDraft(trimmedStart);
-      setCommittedYtEndDraft(trimmedEnd);
-      return;
-    }
-
-    setYtTimeError(null);
-    const normalizedStart = startRes.seconds === undefined ? "" : trimmedStart;
-    setYtStartDraft(normalizedStart);
-    setYtEndDraft(trimmedEnd);
-    setCommittedYtStartDraft(normalizedStart);
-    setCommittedYtEndDraft(trimmedEnd);
-
-    if (!customYoutubeUrl.trim()) {
-      setCommittedCustomYoutubeUrl("");
-      return;
-    }
-
-    const updated = updateYoutubeUrlTimeParams(
-      customYoutubeUrl,
-      startRes.seconds,
-      endRes.seconds,
-    );
-    if (updated.nextUrl && !updated.error) {
-      setCustomYoutubeUrl(updated.nextUrl);
-      setCommittedCustomYoutubeUrl(updated.nextUrl);
-    } else {
-      setCommittedCustomYoutubeUrl(customYoutubeUrl.trim());
-    }
+    const nextUrl = analysis.target ? analysis.target.externalUrl : trimmed;
+    setCustomYoutubeUrl(nextUrl);
+    setCommittedCustomYoutubeUrl(nextUrl);
   };
 
   const handleClearCustomYoutube = () => {
     setCustomYoutubeUrl("");
     setCommittedCustomYoutubeUrl("");
-    setYtStartDraft("");
-    setYtEndDraft("");
-    setCommittedYtStartDraft("");
-    setCommittedYtEndDraft("");
-    setYtTimeError(null);
   };
 
   const autoYoutube = useMemo(
@@ -474,59 +262,14 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
   );
   const committedCustomYoutube = committedCustomAnalysis.target;
 
-  const hasCustomYoutubeInput = Boolean(customYoutubeUrl.trim());
   const isCommittedCustomMode = Boolean(committedCustomYoutubeUrl.trim());
   const hasPendingYoutubeEdit =
-    customYoutubeUrl.trim() !== committedCustomYoutubeUrl.trim() ||
-    ytStartDraft.trim() !== committedYtStartDraft.trim() ||
-    ytEndDraft.trim() !== committedYtEndDraft.trim();
-
-  const ytStartHintSeconds = useMemo(
-    () =>
-      parseYoutubeTimeInput(ytStartDraft, { allowZeroAsUnset: true }).seconds,
-    [ytStartDraft],
-  );
-  const ytEndHintSeconds = useMemo(
-    () =>
-      parseYoutubeTimeInput(ytEndDraft, { allowZeroAsUnset: false }).seconds,
-    [ytEndDraft],
-  );
+    customYoutubeUrl.trim() !== committedCustomYoutubeUrl.trim();
 
   const songItemCount = items.filter((i) => !i.t).length;
-  const autoFirstTrackRange =
-    autoYoutube.tracks[0] &&
-    (autoYoutube.tracks[0].startSeconds !== undefined ||
-      autoYoutube.tracks[0].endSeconds !== undefined)
-      ? `${
-          autoYoutube.tracks[0].startSeconds !== undefined
-            ? formatSecondsDisplay(autoYoutube.tracks[0].startSeconds)
-            : "0:00"
-        }${
-          autoYoutube.tracks[0].endSeconds !== undefined
-            ? ` – ${formatSecondsDisplay(autoYoutube.tracks[0].endSeconds)}`
-            : " 起"
-        }`
-      : null;
-
-  const customTimeRangeLabel =
-    committedCustomYoutube &&
-    (committedCustomYoutube.startSeconds !== undefined ||
-      committedCustomYoutube.endSeconds !== undefined)
-      ? `${
-          committedCustomYoutube.startSeconds !== undefined
-            ? formatSecondsDisplay(committedCustomYoutube.startSeconds)
-            : "0:00"
-        }${
-          committedCustomYoutube.endSeconds !== undefined
-            ? ` – ${formatSecondsDisplay(committedCustomYoutube.endSeconds)}`
-            : " 起"
-        }`
-      : null;
 
   const previewEmbedUrl = isCommittedCustomMode
-    ? ytTimeError
-      ? null
-      : (committedCustomYoutube?.embedUrl ?? null)
+    ? (committedCustomYoutube?.embedUrl ?? null)
     : autoYoutube.embedUrl;
 
   const previewExternalUrl = isCommittedCustomMode
@@ -534,7 +277,7 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
     : autoYoutube.externalUrl;
 
   const previewErrorMessage = isCommittedCustomMode
-    ? ytTimeError || committedCustomAnalysis.error || null
+    ? committedCustomAnalysis.error || null
     : null;
 
   // Encode payload
@@ -931,87 +674,6 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                     </div>
                   </div>
 
-                  {/* Custom Playlist Start / End Time Controls */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="custom-youtube-start"
-                        className="flex items-center justify-between text-[11px] font-medium text-slate-600"
-                      >
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          <span>開始時間（選填）</span>
-                        </span>
-                        {ytStartHintSeconds !== undefined && (
-                          <span className="font-mono text-indigo-600">
-                            {formatSecondsDisplay(ytStartHintSeconds)}
-                          </span>
-                        )}
-                      </label>
-                      <input
-                        id="custom-youtube-start"
-                        type="text"
-                        value={ytStartDraft}
-                        disabled={!hasCustomYoutubeInput}
-                        onChange={(e) =>
-                          handleYoutubeTimeDraftChange("start", e.target.value)
-                        }
-                        onBlur={commitYoutubeTimeBlur}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            commitYoutubeTimeBlur();
-                          }
-                        }}
-                        placeholder={
-                          hasCustomYoutubeInput
-                            ? "例：90 或 1:30"
-                            : "填入自訂連結後可設定"
-                        }
-                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="custom-youtube-end"
-                        className="flex items-center justify-between text-[11px] font-medium text-slate-600"
-                      >
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          <span>結束時間（選填）</span>
-                        </span>
-                        {ytEndHintSeconds !== undefined && (
-                          <span className="font-mono text-indigo-600">
-                            {formatSecondsDisplay(ytEndHintSeconds)}
-                          </span>
-                        )}
-                      </label>
-                      <input
-                        id="custom-youtube-end"
-                        type="text"
-                        value={ytEndDraft}
-                        disabled={!hasCustomYoutubeInput}
-                        onChange={(e) =>
-                          handleYoutubeTimeDraftChange("end", e.target.value)
-                        }
-                        onBlur={commitYoutubeTimeBlur}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            commitYoutubeTimeBlur();
-                          }
-                        }}
-                        placeholder={
-                          hasCustomYoutubeInput
-                            ? "例：180 或 3:00"
-                            : "填入自訂連結後可設定"
-                        }
-                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                      />
-                    </div>
-                  </div>
-
                   {/* Mode / Status Summary */}
                   {isCommittedCustomMode ? (
                     previewErrorMessage ? (
@@ -1027,9 +689,6 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                             ? "播放清單"
                             : "影片"}
                           連結（循環播放）
-                          {customTimeRangeLabel
-                            ? ` · 區間 ${customTimeRangeLabel}`
-                            : ""}
                         </span>
                         <a
                           href={committedCustomYoutube.externalUrl}
@@ -1057,12 +716,6 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                               {autoYoutube.tracks.length}
                             </strong>{" "}
                             首曲目的第一個 YouTube 連結建立清單（循環播放）
-                            {autoFirstTrackRange && (
-                              <span className="text-amber-700 font-medium">
-                                {" "}
-                                · 首曲區間 {autoFirstTrackRange}
-                              </span>
-                            )}
                             {autoYoutube.skippedSongTitles.length > 0 && (
                               <span className="text-slate-400">
                                 （另有 {autoYoutube.skippedSongTitles.length}{" "}
@@ -1131,13 +784,9 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                               committedCustomYoutube?.kind === "playlist"
                                 ? "播放清單"
                                 : "影片"
-                            }${customTimeRangeLabel ? `（區間 ${customTimeRangeLabel}）` : ""}`
+                            }`
                           : autoYoutube.tracks.length > 0
-                            ? `正在載入自動彙整清單 · 共 ${autoYoutube.tracks.length} 首${
-                                autoFirstTrackRange
-                                  ? `（首曲區間 ${autoFirstTrackRange}）`
-                                  : ""
-                              }`
+                            ? `正在載入自動彙整清單 · 共 ${autoYoutube.tracks.length} 首`
                             : undefined
                       }
                       pendingHint={
