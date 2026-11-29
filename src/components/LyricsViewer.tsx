@@ -124,17 +124,30 @@ export const LyricsViewer: React.FC<LyricsViewerProps> = ({
                   {getLanguageName(song.meta.languages.a) || "主語言"}
                 </button>
                 {hasLanguageB && (
-                  <button
-                    type="button"
-                    onClick={() => setLanguageMode("both")}
-                    className={`px-3 py-1.5 rounded-lg transition-all ${
-                      languageMode === "both"
-                        ? "bg-white text-indigo-600 shadow-sm font-semibold"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    雙語對照
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setLanguageMode("both")}
+                      className={`px-3 py-1.5 rounded-lg transition-all ${
+                        languageMode === "both"
+                          ? "bg-white text-indigo-600 shadow-sm font-semibold"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      雙語對照
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLanguageMode("b")}
+                      className={`px-3 py-1.5 rounded-lg transition-all ${
+                        languageMode === "b"
+                          ? "bg-white text-indigo-600 shadow-sm font-semibold"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {getLanguageName(song.meta.languages.b) || "次要語言"}
+                    </button>
+                  </>
                 )}
               </div>
 
@@ -341,6 +354,17 @@ const RenderLine: React.FC<RenderLineProps> = ({
           換頁
         </span>
         <div className="flex-1 border-t border-dashed border-amber-300" />
+      </div>
+    );
+  }
+
+  if (languageMode === "b") {
+    const text = line.b?.trim() ? line.b : line.a;
+    return (
+      <div className="flex flex-col space-y-1">
+        <div className="text-slate-800 text-lg md:text-xl font-normal leading-relaxed whitespace-pre-wrap select-text">
+          {text}
+        </div>
       </div>
     );
   }
