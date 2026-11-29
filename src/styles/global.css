@@ -59,6 +59,27 @@
     color: #0f172a;
   }
 
+  .cm-page-break-line {
+    position: relative;
+  }
+
+  .cm-page-break-line::after {
+    content: "— 換頁（一頁兩行時生效）—";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: #b45309;
+    background-color: #fffbeb;
+    border: 1px dashed #fcd34d;
+    border-radius: 9999px;
+    padding: 0 0.5rem;
+    line-height: 1.35;
+    pointer-events: none;
+    user-select: none;
+  }
+
   .cm-editor {
     outline: none !important;
   }

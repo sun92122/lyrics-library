@@ -11,7 +11,7 @@ import {
   ViewPlugin,
   ViewUpdate,
 } from "@codemirror/view";
-import { FLOW_STYLE, FLOW_ALIASES } from "../constants/flow";
+import { FLOW_STYLE, FLOW_ALIASES, matchFlowAlias } from "../constants/flow";
 
 const LOWER_TAG_MAP = Object.entries(FLOW_ALIASES).reduce(
   (acc, [key, val]) => {
@@ -29,65 +29,113 @@ for (const [tag, color] of Object.entries(FLOW_STYLE)) {
   });
 }
 
-export const customHighlight = ViewPlugin.fromClass(
-  class {
-    decorations: DecorationSet;
+const PAGE_BREAK_LINE_DECO = Decoration.line({
+  attributes: { class: "cm-page-break-line" },
+});
 
-    constructor(view: EditorView) {
-      this.decorations = this.buildDecorations(view);
-    }
+/**
+ * Creates a CodeMirror ViewPlugin that highlights section headers and marks
+ * in-section blank lines as page breaks for two-lines-per-slide ProPresenter export.
+ */
+export function createLyricsHighlight(isBilingual: boolean) {
+  return ViewPlugin.fromClass(
+    class {
+      decorations: DecorationSet;
 
-    update(update: ViewUpdate) {
-      if (update.docChanged || update.viewportChanged) {
-        this.decorations = this.buildDecorations(update.view);
+      constructor(view: EditorView) {
+        this.decorations = this.buildDecorations(view);
       }
-    }
 
-    buildDecorations(view: EditorView): DecorationSet {
-      const builder = new RangeSetBuilder<Decoration>();
-
-      for (const { from, to } of view.visibleRanges) {
-        let pos = from;
-        while (pos <= to) {
-          const line = view.state.doc.lineAt(pos);
-          const text = line.text;
-
-          // 比對開頭與結尾的空白、#、[、]
-          const startMatch = text.match(/^[#\s\[]*/);
-          const endMatch = text.match(/[#\s\]]*$/);
-
-          const startOffset = startMatch ? startMatch[0].length : 0;
-          const endOffset = endMatch ? endMatch[0].length : 0;
-
-          // 確保排除符號後仍有內容
-          if (startOffset + endOffset < text.length) {
-            const coreText = text.slice(startOffset, text.length - endOffset);
-            const tagKey = LOWER_TAG_MAP[coreText.toLowerCase()];
-
-            if (tagKey && DECO_CACHE[tagKey]) {
-              // 選項 A：僅高亮中間的核心標籤（如 Verse 1）
-              builder.add(
-                line.from + startOffset,
-                line.to - endOffset,
-                DECO_CACHE[tagKey],
-              );
-
-              // 選項 B：若希望整行連同 [ ] 符號一起高亮，改用下方這行：
-              // builder.add(line.from, line.to, DECO_CACHE[tagKey]);
-            }
-          }
-
-          pos = line.to + 1;
+      update(update: ViewUpdate) {
+        if (update.docChanged || update.viewportChanged) {
+          this.decorations = this.buildDecorations(update.view);
         }
       }
 
-      return builder.finish();
-    }
-  },
-  {
-    decorations: (v) => v.decorations,
-  },
-);
+      buildDecorations(view: EditorView): DecorationSet {
+        const builder = new RangeSetBuilder<Decoration>();
+        const doc = view.state.doc;
+
+        let sectionHasLines = false;
+        let expectBilingualSecondLine = false;
+        let pendingBlankLinePos: number | null = null;
+
+        for (let lineNo = 1; lineNo <= doc.lines; lineNo++) {
+          const line = doc.line(lineNo);
+          const text = line.text;
+          const trimmed = text.trim();
+
+          if (!trimmed) {
+            if (isBilingual && expectBilingualSecondLine) {
+              expectBilingualSecondLine = false;
+            } else if (sectionHasLines && pendingBlankLinePos === null) {
+              pendingBlankLinePos = line.from;
+            }
+            continue;
+          }
+
+          const sectionMatch = matchFlowAlias(trimmed);
+          if (sectionMatch.isValid) {
+            pendingBlankLinePos = null;
+            sectionHasLines = false;
+            expectBilingualSecondLine = false;
+
+            // 比對開頭與結尾的空白、#、[、]
+            const startMatch = text.match(/^[#\s\[]*/);
+            const endMatch = text.match(/[#\s\]]*$/);
+
+            const startOffset = startMatch ? startMatch[0].length : 0;
+            const endOffset = endMatch ? endMatch[0].length : 0;
+
+            if (startOffset + endOffset < text.length) {
+              const coreText = text.slice(
+                startOffset,
+                text.length - endOffset,
+              );
+              const tagKey = LOWER_TAG_MAP[coreText.toLowerCase()];
+
+              if (tagKey && DECO_CACHE[tagKey]) {
+                builder.add(
+                  line.from + startOffset,
+                  line.to - endOffset,
+                  DECO_CACHE[tagKey],
+                );
+              }
+            }
+            continue;
+          }
+
+          if (pendingBlankLinePos !== null) {
+            builder.add(
+              pendingBlankLinePos,
+              pendingBlankLinePos,
+              PAGE_BREAK_LINE_DECO,
+            );
+            pendingBlankLinePos = null;
+          }
+
+          if (isBilingual) {
+            if (expectBilingualSecondLine) {
+              expectBilingualSecondLine = false;
+            } else {
+              expectBilingualSecondLine = true;
+              sectionHasLines = true;
+            }
+          } else {
+            sectionHasLines = true;
+          }
+        }
+
+        return builder.finish();
+      }
+    },
+    {
+      decorations: (v) => v.decorations,
+    },
+  );
+}
+
+export const customHighlight = createLyricsHighlight(false);
 
 export const PRONOUN_MAP: Record<string, string> = {
   他: "祂",

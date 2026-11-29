@@ -17,6 +17,7 @@ import {
 import { Copy, Check, LayoutList, AlignLeft } from "lucide-react";
 import { KeyController } from "./KeyController";
 import { proPresenterExportModalOpen } from "@/stores/settings";
+import { isBlankLyricsLine } from "@/utils/propresenterFormatter";
 
 export interface LyricsViewerProps {
   song: SongData;
@@ -28,6 +29,7 @@ export interface LyricsViewerProps {
   customFlow?: string[];
   className?: string;
   readonly?: boolean;
+  showPageBreaks?: boolean;
   ui?: {
     container?: string;
   };
@@ -43,6 +45,7 @@ export const LyricsViewer: React.FC<LyricsViewerProps> = ({
   customFlow,
   className = "",
   readonly = false,
+  showPageBreaks = false,
   ui,
 }) => {
   const [languageMode, setLanguageMode] = useState<LanguageMode>("both");
@@ -303,6 +306,7 @@ export const LyricsViewer: React.FC<LyricsViewerProps> = ({
                   key={lIndex}
                   line={line}
                   languageMode={languageMode}
+                  showPageBreaks={showPageBreaks}
                 />
               ))}
               <div style={{ fontSize: 0 }}>{"\n"}</div>
@@ -317,9 +321,30 @@ export const LyricsViewer: React.FC<LyricsViewerProps> = ({
 interface RenderLineProps {
   line: LineItem;
   languageMode: LanguageMode;
+  showPageBreaks?: boolean;
 }
 
-const RenderLine: React.FC<RenderLineProps> = ({ line, languageMode }) => {
+const RenderLine: React.FC<RenderLineProps> = ({
+  line,
+  languageMode,
+  showPageBreaks = false,
+}) => {
+  if (isBlankLyricsLine(line)) {
+    if (!showPageBreaks) return null;
+    return (
+      <div
+        className="flex items-center gap-2 py-0.5 select-none"
+        aria-label="換頁"
+      >
+        <div className="flex-1 border-t border-dashed border-amber-300" />
+        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-medium">
+          換頁
+        </span>
+        <div className="flex-1 border-t border-dashed border-amber-300" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col space-y-1">
       <div className="text-slate-800 text-lg md:text-xl font-normal leading-relaxed whitespace-pre-wrap select-text">

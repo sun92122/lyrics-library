@@ -121,7 +121,12 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
   // Get lang1 lyrics for a song
   const getSongLyrics = (song: SongWithId) => {
     return song.sections
-      .flatMap((section) => section.lines.map((line) => line.a).concat([""]))
+      .flatMap((section) =>
+        section.lines
+          .filter((line) => line.a.trim() !== "")
+          .map((line) => line.a)
+          .concat([""]),
+      )
       .join("\n");
   };
 

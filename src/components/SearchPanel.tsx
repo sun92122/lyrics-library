@@ -150,6 +150,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
       const text = songData.sections
         .map((sec) => {
           const lines = sec.lines
+            .filter((line) => line.a.trim() !== "" || Boolean(line.b?.trim()))
             .map((line) => (line.b ? `${line.a}\n${line.b}` : line.a))
             .join("\n");
           return `[${sec.name}]\n${lines}`;

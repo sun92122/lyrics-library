@@ -7,15 +7,13 @@ import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import {
-  FLOW_STYLE,
-  FLOW_ALIASES,
-  FLOW_NAMES,
   EX_FLOWS,
   FLOW_EX_BASE,
   getFlowName,
   getFlowTagByIndex,
   formatFlowTagName,
   getFlowColor,
+  matchFlowAlias,
 } from "@/constants/flow";
 import { getLanguageName, getLanguageCode } from "@/constants/languages";
 import { LanguageCombobox } from "@/components/LanguageCombobox";
@@ -53,72 +51,45 @@ import {
 import { YoutubePreview } from "@/components/YoutubePreview";
 import { LyricsViewer } from "@/components/LyricsViewer";
 import {
-  customHighlight,
+  createLyricsHighlight,
   replacePronounsAndSelect,
   undoAction,
   redoAction,
 } from "@/utils/simpleEditor";
+import { isBlankLyricsLine } from "@/utils/propresenterFormatter";
 import {
   proPresenterExportModalOpen,
   currentSong,
   flow,
 } from "@/stores/settings";
 
-function matchFlowAlias(line: string): {
-  isValid: boolean;
-  sectionName: string;
-} {
-  const trimmed = line.trim();
-  if (!trimmed) return { isValid: false, sectionName: "" };
-
-  const candidates: string[] = [];
-
-  // [段落名]
-  if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-    candidates.push(trimmed.slice(1, -1).trim());
-  }
-  // # 段落名
-  if (trimmed.startsWith("#")) {
-    candidates.push(trimmed.replace(/^#+\s*/, "").trim());
-  }
-  // 段落名
-  candidates.push(trimmed.replace(/:$/, "").trim());
-
-  for (const cand of candidates) {
-    if (!cand) continue;
-
-    const candLower = cand.toLowerCase();
-    const candNoSpace = candLower.replace(/\s+/g, "");
-    const candWithoutDollar = cand.startsWith("$") ? cand.slice(1) : cand;
-    const candWithoutDollarLower = candWithoutDollar.toLowerCase();
-    const candWithoutDollarNoSpace = candWithoutDollarLower.replace(/\s+/g, "");
-
-    const resolved =
-      FLOW_ALIASES[cand] ||
-      FLOW_ALIASES[candLower] ||
-      FLOW_ALIASES[candNoSpace] ||
-      FLOW_ALIASES[candWithoutDollar] ||
-      FLOW_ALIASES[candWithoutDollarLower] ||
-      FLOW_ALIASES[candWithoutDollarNoSpace] ||
-      (cand.startsWith("$") &&
-      (cand in FLOW_STYLE ||
-        cand in FLOW_NAMES["Magical"] ||
-        cand in FLOW_NAMES["ProPresenter"] ||
-        cand in FLOW_NAMES["繁體中文"] ||
-        cand in FLOW_NAMES["簡體中文"])
-        ? cand
-        : undefined);
-
-    // 核心條件：開頭為 '$' 即為合法段落
-    if (typeof resolved === "string" && resolved.startsWith("$")) {
-      return { isValid: true, sectionName: resolved };
+function normalizeSectionLines(lines: { a: string; b?: string }[]): {
+  a: string;
+  b?: string;
+}[] {
+  const normalized: { a: string; b?: string }[] = [];
+  for (const line of lines) {
+    if (isBlankLyricsLine(line)) {
+      if (
+        normalized.length > 0 &&
+        !isBlankLyricsLine(normalized[normalized.length - 1])
+      ) {
+        normalized.push({ a: "" });
+      }
+      continue;
     }
+    normalized.push(line);
   }
-
-  return { isValid: false, sectionName: "" };
+  while (
+    normalized.length > 0 &&
+    isBlankLyricsLine(normalized[normalized.length - 1])
+  ) {
+    normalized.pop();
+  }
+  return normalized;
 }
 
-function parseLyricsText(
+export function parseLyricsText(
   text: string,
   isBilingual: boolean,
 ): {
@@ -143,12 +114,16 @@ function parseLyricsText(
       b?: string;
     }[];
   } | null = null;
+  let hasPendingBreak = false;
 
   let i = 0;
   while (i < rawLines.length) {
     const line = rawLines[i].trim();
 
     if (!line) {
+      if (currentSection && currentSection.lines.length > 0) {
+        hasPendingBreak = true;
+      }
       i++;
       continue;
     }
@@ -162,6 +137,7 @@ function parseLyricsText(
         name: sectionMatch.sectionName,
         lines: [],
       };
+      hasPendingBreak = false;
       i++;
       continue;
     }
@@ -170,12 +146,19 @@ function parseLyricsText(
       currentSection = { name: "Unknown", lines: [] };
     }
 
+    if (hasPendingBreak && currentSection.lines.length > 0) {
+      currentSection.lines.push({ a: "" });
+      hasPendingBreak = false;
+    }
+
     if (isBilingual) {
       let lineB = "";
 
       if (i + 1 < rawLines.length) {
         const nextTrimmed = rawLines[i + 1].trim();
-        if (nextTrimmed && !matchFlowAlias(nextTrimmed).isValid) {
+        if (!nextTrimmed) {
+          i++;
+        } else if (!matchFlowAlias(nextTrimmed).isValid) {
           lineB = nextTrimmed;
           i++;
         }
@@ -214,6 +197,11 @@ export function convertSectionsToRawLyrics(
     result.push(`[${tag}]`);
 
     for (const line of section.lines) {
+      if (isBlankLyricsLine(line)) {
+        result.push("");
+        continue;
+      }
+
       result.push(line.a);
 
       if (isBilingual) {
@@ -376,10 +364,12 @@ export function validateSongData(raw: unknown): ValidationResult {
     },
     sections: obj.sections.map((sec: any) => ({
       name: sec.name.trim(),
-      lines: sec.lines.map((line: any) => ({
-        a: line.a,
-        ...(typeof line.b === "string" ? { b: line.b } : {}),
-      })),
+      lines: normalizeSectionLines(
+        sec.lines.map((line: any) => ({
+          a: line.a,
+          ...(typeof line.b === "string" ? { b: line.b } : {}),
+        })),
+      ),
     })),
   };
 
@@ -836,6 +826,10 @@ export const SongBuilder: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dragCounterRef = useRef<number>(0);
   const handleDroppedFilesRef = useRef<(files: File[]) => void>(() => {});
+  const lyricsHighlightExtension = useMemo(
+    () => createLyricsHighlight(isBilingual),
+    [isBilingual],
+  );
 
   const loadSongFile = (songData: SongData, fileName?: string) => {
     const isBilingualSong = Boolean(
@@ -1528,13 +1522,16 @@ export const SongBuilder: React.FC = () => {
                 highlightActiveLine: false,
               }}
               extensions={[
-                customHighlight,
+                lyricsHighlightExtension,
                 EditorState.allowMultipleSelections.of(true),
               ]}
               onCreateEditor={(view) => {
                 editorViewRef.current = view;
               }}
             />
+            <p className="text-xs text-slate-500">
+              同一段落內的空行會標記為「換頁」，讓 ProPresenter 匯出「一頁兩行」時於該處分頁（不影響單一行輸出；雙語模式下無次要語言的句子需保留一空行佔位，再空一行即為換頁）。
+            </p>
           </div>
 
           <Field className="flex flex-col gap-2">
@@ -2046,6 +2043,7 @@ export const SongBuilder: React.FC = () => {
               <LyricsViewer
                 song={{ meta, sections }}
                 readonly={true}
+                showPageBreaks={true}
                 ui={{ container: "!border-0 !p-2 !shadow-none" }}
               />
             ) : (

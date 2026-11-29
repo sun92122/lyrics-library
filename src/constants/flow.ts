@@ -329,6 +329,59 @@ export const getFlowName = (
 };
 
 /**
+ * Matches a line of raw lyrics text against known section headers/aliases.
+ */
+export function matchFlowAlias(line: string): {
+  isValid: boolean;
+  sectionName: string;
+} {
+  const trimmed = line.trim();
+  if (!trimmed) return { isValid: false, sectionName: "" };
+
+  const candidates: string[] = [];
+
+  if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+    candidates.push(trimmed.slice(1, -1).trim());
+  }
+  if (trimmed.startsWith("#")) {
+    candidates.push(trimmed.replace(/^#+\s*/, "").trim());
+  }
+  candidates.push(trimmed.replace(/:$/, "").trim());
+
+  for (const cand of candidates) {
+    if (!cand) continue;
+
+    const candLower = cand.toLowerCase();
+    const candNoSpace = candLower.replace(/\s+/g, "");
+    const candWithoutDollar = cand.startsWith("$") ? cand.slice(1) : cand;
+    const candWithoutDollarLower = candWithoutDollar.toLowerCase();
+    const candWithoutDollarNoSpace = candWithoutDollarLower.replace(/\s+/g, "");
+
+    const resolved =
+      FLOW_ALIASES[cand] ||
+      FLOW_ALIASES[candLower] ||
+      FLOW_ALIASES[candNoSpace] ||
+      FLOW_ALIASES[candWithoutDollar] ||
+      FLOW_ALIASES[candWithoutDollarLower] ||
+      FLOW_ALIASES[candWithoutDollarNoSpace] ||
+      (cand.startsWith("$") &&
+      (cand in FLOW_STYLE ||
+        cand in FLOW_NAMES["Magical"] ||
+        cand in FLOW_NAMES["ProPresenter"] ||
+        cand in FLOW_NAMES["繁體中文"] ||
+        cand in FLOW_NAMES["簡體中文"])
+        ? cand
+        : undefined);
+
+    if (typeof resolved === "string" && resolved.startsWith("$")) {
+      return { isValid: true, sectionName: resolved };
+    }
+  }
+
+  return { isValid: false, sectionName: "" };
+}
+
+/**
  * Resolves an arrangement/flow tag ID into its section name or flow string.
  * - 1 ~ n or -1 ~ -n: sections[abs(tagId) - 1].name
  * - 1001 ~ 1005: EX_FLOWS[tagId - 1001]

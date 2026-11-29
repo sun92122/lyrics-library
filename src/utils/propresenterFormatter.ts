@@ -15,6 +15,13 @@ import {
 } from "@/constants/setting";
 import { FLOW_NAMES, FLOW_ALIASES } from "@/constants/flow";
 
+/**
+ * Returns true when a lyric line has no primary or secondary text (used as a page break).
+ */
+export function isBlankLyricsLine(line: Pick<LineItem, "a" | "b">): boolean {
+  return !line.a?.trim() && !line.b?.trim();
+}
+
 export function escapeRtfUnicode(text: string): string {
   let result = "";
 
@@ -296,33 +303,46 @@ export function getProFormat(
     const getLineA = (l: LineItem) => (isInverted ? l.b || "" : l.a || "");
     const getLineB = (l: LineItem) => (isInverted ? l.a || "" : l.b || "");
 
+    const pushSlide = (l1: LineItem, l2?: LineItem) => {
+      const newLine: LineItem = {
+        a: getLineA(l1) + (l2 ? "\n" + getLineA(l2) : ""),
+        b: getLineB(l1) + (l2 ? "\n" + getLineB(l2) : ""),
+      };
+      const slideUuid = generateUUID();
+      slideUuids.push(slideUuid);
+      slides.push({
+        uuid: slideUuid,
+        elements: getProFormatSlideElements(newLine, options),
+      });
+    };
+
     if (options_twoLinesPerSlide) {
-      for (let i = 0; i < sec.lines.length; i += 2) {
-        const l1 = sec.lines[i];
-        const l2 = sec.lines[i + 1];
-        const newLine: LineItem = {
-          a: getLineA(l1) + (l2 ? "\n" + getLineA(l2) : ""),
-          b: getLineB(l1) + (l2 ? "\n" + getLineB(l2) : ""),
-        };
-        const slideUuid = generateUUID();
-        slideUuids.push(slideUuid);
-        slides.push({
-          uuid: slideUuid,
-          elements: getProFormatSlideElements(newLine, options),
-        });
+      let pendingLine: LineItem | null = null;
+
+      for (const line of sec.lines) {
+        if (isBlankLyricsLine(line)) {
+          if (pendingLine) {
+            pushSlide(pendingLine);
+            pendingLine = null;
+          }
+          continue;
+        }
+
+        if (!pendingLine) {
+          pendingLine = line;
+        } else {
+          pushSlide(pendingLine, line);
+          pendingLine = null;
+        }
+      }
+
+      if (pendingLine) {
+        pushSlide(pendingLine);
       }
     } else {
       for (const line of sec.lines) {
-        const newLine: LineItem = {
-          a: getLineA(line),
-          b: getLineB(line),
-        };
-        const slideUuid = generateUUID();
-        slideUuids.push(slideUuid);
-        slides.push({
-          uuid: slideUuid,
-          elements: getProFormatSlideElements(newLine, options),
-        });
+        if (isBlankLyricsLine(line)) continue;
+        pushSlide(line);
       }
     }
     return slideUuids;
