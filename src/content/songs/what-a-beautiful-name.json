@@ -8,8 +8,11 @@
       "a": "何等榮美的名",
       "b": "What A Beautiful Name"
     },
+    "author": "詞／曲：Ben Fielding & Brooke Ligertwood\n中文翻譯：Hillsong Official Translation",
+    "originalKey": "D",
+    "bpm": 68,
+    "ccli": "7068424",
     "tags": ["KUA", "Hillsong", "約書亞樂團"],
-    "arrangement": [1001, 1, 2, 3, 4, 5, 6, 7, 8, 7, 9, 9, 1005],
     "assets": [
       {
         "type": "youtube",
@@ -22,10 +25,8 @@
         "url": "https://www.youtube.com/watch?v=epZYVDNPEPk"
       }
     ],
-    "ccli": "7068424",
-    "author": "詞／曲：Ben Fielding & Brooke Ligertwood\n中文翻譯：Hillsong Official Translation",
-    "originalKey": "D",
-    "bpm": 68
+    "arrangement": [1001, 1, 2, 3, 4, 5, 6, 7, 8, 7, 9, 9, 1005],
+    "note": ""
   },
   "sections": [
     {
@@ -63,6 +64,9 @@
         {
           "a": "我王耶穌基督聖名",
           "b": "The name of Jesus Christ my King"
+        },
+        {
+          "a": ""
         },
         {
           "a": "這是何等榮美的名",
@@ -113,6 +117,9 @@
         {
           "a": "我王耶穌基督聖名",
           "b": "The name of Jesus Christ my King"
+        },
+        {
+          "a": ""
         },
         {
           "a": "這是何等奇妙的名",
@@ -188,6 +195,9 @@
         {
           "a": "我王耶穌基督聖名",
           "b": "The name of Jesus Christ my King"
+        },
+        {
+          "a": ""
         },
         {
           "a": "這是何等大能的名",

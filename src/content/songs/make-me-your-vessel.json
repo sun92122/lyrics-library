@@ -8,8 +8,11 @@
       "a": "成為祢的器皿",
       "b": "Make Me Your Vessel"
     },
+    "author": "The Hope\n詞／曲：田宇庭",
+    "originalKey": "G",
+    "bpm": 70,
+    "ccli": "",
     "tags": ["The Hope"],
-    "arrangement": [1001, 1, 2, 3, 1002, 2, 3, 1002, 4, 4, 3, 5, 1005],
     "assets": [
       {
         "type": "youtube",
@@ -17,9 +20,8 @@
         "url": "https://www.youtube.com/watch?v=sumsH3r5USM"
       }
     ],
-    "bpm": 70,
-    "originalKey": "G",
-    "author": "The Hope\n詞／曲：田宇庭"
+    "arrangement": [1001, 1, 2, 3, 1002, 2, 3, 1002, 4, 4, 3, 5, 1005],
+    "note": ""
   },
   "sections": [
     {
@@ -78,6 +80,9 @@
         {
           "a": "榮耀祢 成為祢的器皿",
           "b": "Glorify You, make me Your vessel"
+        },
+        {
+          "a": ""
         },
         {
           "a": "我願 這一生都",

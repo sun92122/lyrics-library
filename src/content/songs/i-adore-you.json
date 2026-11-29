@@ -8,8 +8,10 @@
       "a": "我要愛慕祢",
       "b": "I Adore You"
     },
+    "author": "詞／曲：長澤崇史（Takafumi Nagasawa）\n中文翻譯：黃川寧",
+    "originalKey": "",
+    "ccli": "",
     "tags": ["KUA"],
-    "arrangement": [1001, 1, 1, 2, 1, 2, 2, 3, 1005],
     "assets": [
       {
         "type": "youtube",
@@ -17,7 +19,8 @@
         "url": "https://www.youtube.com/watch?v=2IJbuIeyQog"
       }
     ],
-    "author": "詞／曲：長澤崇史（Takafumi Nagasawa）\n中文翻譯：黃川寧"
+    "arrangement": [1001, 1, 1, 2, 1, 2, 2, 3, 1005],
+    "note": ""
   },
   "sections": [
     {
@@ -26,6 +29,9 @@
         {
           "a": "耶穌 我要愛慕祢",
           "b": "Jesus, I adore You"
+        },
+        {
+          "a": ""
         },
         {
           "a": "我要愛慕祢",

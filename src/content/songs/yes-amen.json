@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "Yes, Amen!（是祢的應許）",
+      "b": "Yes, Amen"
+    },
+    "tags": ["讚美之泉", "這是我們的敬拜"],
+    "arrangement": [1001, 3, 1, 1, 2, 1002, 3, 1, 2, 2, 3, 4],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=yI3oZiUf22M"
+      }
+    ],
+    "author": "讚美之泉\n詞、曲：何俊傑",
+    "ccli": "7283000",
+    "originalKey": "C"
+  },
+  "sections": [
+    {
+      "name": "$V",
+      "lines": [
+        {
+          "a": "祢是燈 照亮著前方",
+          "b": "You're the lamp, shining on my way"
+        },
+        {
+          "a": "祢是光 指引著方向",
+          "b": "You're the light, leading me each day"
+        },
+        {
+          "a": "每時每刻 有祢陪伴",
+          "b": "Every day with You by my side"
+        },
+        {
+          "a": "生命充滿了盼望",
+          "b": "my life is filled with Your hope"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "Yes, Amen! 是祢的應許",
+          "b": "Yes, Amen! Your promise indeed"
+        },
+        {
+          "a": "Yes, Amen! 完全地交托",
+          "b": "Yes, Amen! Surrender to You"
+        },
+        {
+          "a": "祢是我的拯救 Superhero",
+          "b": "You are my salvation, Superhero"
+        },
+        {
+          "a": "帶我越過重重困難",
+          "b": "Lead me out of troubles and trials"
+        },
+        {
+          "a": ""
+        },
+        {
+          "a": "Yes, Amen! 是祢的應許",
+          "b": "Yes, Amen! Your promise indeed"
+        },
+        {
+          "a": "Yes, Amen! 完全地交托",
+          "b": "Yes, Amen! Surrender to You"
+        },
+        {
+          "a": "祢是我的幫助 我的依靠",
+          "b": "You're the help of my life, the one I lean on"
+        },
+        {
+          "a": "我的力量從祢而來",
+          "b": "All my strength comes from You alone"
+        }
+      ]
+    },
+    {
+      "name": "$T",
+      "lines": [
+        {
+          "a": "Woah"
+        }
+      ]
+    },
+    {
+      "name": "$E",
+      "lines": [
+        {
+          "a": "我的力量從祢而來",
+          "b": "All my strength comes from You alone"
+        }
+      ]
+    }
+  ]
+}
