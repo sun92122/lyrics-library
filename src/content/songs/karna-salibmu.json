@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "因祢十架",
+      "b": "Karna Salibmu"
+    },
+    "tags": ["JPCC Worship"],
+    "arrangement": [1001, 1, 2, 3, 1002, 2, 3, 4, 1003, 3, 4, 5],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=ELHs1XrxdG0"
+      }
+    ],
+    "author": "詞曲：Andre Hermanto"
+  },
+  "sections": [
+    {
+      "name": "$V1",
+      "lines": [
+        {
+          "a": "唯有祢 在我的生命中",
+          "b": "Only You are God in my life"
+        },
+        {
+          "a": "祢賜給了我 新的生命",
+          "b": "You have given me a new life"
+        },
+        {
+          "a": "祢的寶血 洗淨我 恢復我心深處",
+          "b": "Your blood purifies and heals my heart"
+        },
+        {
+          "a": "我要永遠宣揚祢作為",
+          "b": "I declare You're everything to me"
+        }
+      ]
+    },
+    {
+      "name": "$V2",
+      "lines": [
+        {
+          "a": "祢賜給了我 新的盼望",
+          "b": "You alone are the source of hope"
+        },
+        {
+          "a": "祢奇妙能力 醫治了我",
+          "b": "Your power is able to heal"
+        },
+        {
+          "a": "我願意 獻上我的靈 單單歸於祢",
+          "b": "My soul surrender only to You"
+        },
+        {
+          "a": "因耶穌 祢是我的一切",
+          "b": "Jesus You are everything to me"
+        }
+      ]
+    },
+    {
+      "name": "$C1",
+      "lines": [
+        {
+          "a": "因祢的十架 我活著",
+          "b": "Because of your cross I live"
+        },
+        {
+          "a": "因祢的十架 我得勝",
+          "b": "Because of your cross I win"
+        },
+        {
+          "a": "因祢大能掌權 釋放",
+          "b": "You are in control, able"
+        },
+        {
+          "a": "祢奇妙作為 在我的生命中",
+          "b": "To do Your miracles in my life"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "因祢的十架 我活著",
+          "b": "Because of your cross I live"
+        },
+        {
+          "a": "因祢的十架 我得勝",
+          "b": "Because of your cross I win"
+        },
+        {
+          "a": "因祢大能掌權 釋放",
+          "b": "You are in control, able"
+        },
+        {
+          "a": "祢奇妙作為 運行在我的生命中",
+          "b": "To do Your miracles in my life"
+        }
+      ]
+    },
+    {
+      "name": "$O",
+      "lines": [
+        {
+          "a": "我的生命中",
+          "b": "In my life"
+        }
+      ]
+    }
+  ]
+}
