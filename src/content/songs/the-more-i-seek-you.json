@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "更多尋求祢",
+      "b": "The More I Seek You"
+    },
+    "tags": ["約書亞樂團"],
+    "arrangement": [1001, 1, 1, 2, 2, 1004, 1, 1, 2, 2, 3, 3, 3, 1003],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=xaMPp9GRTEg&t=54"
+      }
+    ],
+    "author": "詞曲：Zach Neese\n中譯詞：周巽光"
+  },
+  "sections": [
+    {
+      "name": "$V",
+      "lines": [
+        {
+          "a": "更多尋求祢 更深尋見祢",
+          "b": "The more I seek You, the more I find You"
+        },
+        {
+          "a": "更深尋見祢 就更加愛祢",
+          "b": "The more I find You, the more I love You"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "我渴望坐在祢腳前",
+          "b": "I want to sit at Your feet"
+        },
+        {
+          "a": "飲祢杯中的活泉",
+          "b": "Drink from the cup in Your hand"
+        },
+        {
+          "a": "在祢懷中感受祢心跳聲音",
+          "b": "Lay back against You and breath, feel Your heartbeat"
+        },
+        {
+          "a": "愛深不見底 讓我承受不起",
+          "b": "This love is so deep, it's more than I can stand"
+        },
+        {
+          "a": "我融化在祢 屬天的安息",
+          "b": "I melt in Your peace, it's overwhelming"
+        }
+      ]
+    },
+    {
+      "name": "$T",
+      "lines": [
+        {
+          "a": "屬天的安息",
+          "b": "Your peace, it's overwhelming"
+        }
+      ]
+    }
+  ]
+}
