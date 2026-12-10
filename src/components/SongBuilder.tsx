@@ -63,6 +63,14 @@ import {
   flow,
 } from "@/stores/settings";
 
+function songNameNormalize(name: string | null | undefined): string {
+  if (!name) return "";
+  return name
+    .replaceAll(/[\s,-\[\]()’‘`‛ʼʻʽ＇'/\\]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+}
+
 function normalizeSectionLines(lines: { a: string; b?: string }[]): {
   a: string;
   b?: string;
@@ -843,14 +851,7 @@ export const SongBuilder: React.FC = () => {
     );
 
     const fileId = fileName ? fileName.replace(/\.[^/.]+$/, "") : "";
-    const nextId =
-      fileId ||
-      (songData.meta?.title?.b &&
-        songData.meta.title.b
-          .replace(/[\s,-]+/g, "-")
-          .replace(/[’‘`‛ʼʻʽ＇']/g, "")
-          .toLowerCase()) ||
-      "";
+    const nextId = fileId || songNameNormalize(songData.meta?.title?.b);
 
     setId(nextId);
     setIdError(null);
@@ -1057,14 +1058,7 @@ export const SongBuilder: React.FC = () => {
       setIdError("請設定歌曲主要名稱和語言");
       return;
     }
-    const currentId =
-      id ||
-      (meta.title.b &&
-        meta.title.b
-          .replace(/[\s,-]+/g, "-")
-          .replace(/[’‘`‛ʼʻʽ＇']/g, "")
-          .toLowerCase()) ||
-      "";
+    const currentId = id || songNameNormalize(meta.title.b);
     if (!id) {
       setId(currentId || "");
     }
@@ -1100,21 +1094,11 @@ export const SongBuilder: React.FC = () => {
         <Input
           value={id}
           onChange={(e) => {
-            setId(
-              e.target.value
-                .replace(/[\s,-]+/g, "-")
-                .replace(/[’‘`‛ʼʻʽ＇']/g, "")
-                .toLowerCase(),
-            );
+            setId(songNameNormalize(e.target.value));
             setIdError(null);
           }}
           placeholder={
-            meta.title.b
-              ? meta.title.b
-                  .replace(/[\s,-]+/g, "-")
-                  .replace(/[’‘`‛ʼʻʽ＇']/g, "")
-                  .toLowerCase()
-              : "song-id"
+            meta.title.b ? songNameNormalize(meta.title.b) : "song-id"
           }
           className="text-right w-[50%] rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
@@ -1530,7 +1514,8 @@ export const SongBuilder: React.FC = () => {
               }}
             />
             <p className="text-xs text-slate-500">
-              同一段落內的空行會標記為「換頁」，讓 ProPresenter 匯出「一頁兩行」時於該處分頁（不影響單一行輸出；雙語模式下無次要語言的句子需保留一空行佔位，再空一行即為換頁）。
+              同一段落內的空行會標記為「換頁」，讓 ProPresenter
+              匯出「一頁兩行」時於該處分頁（不影響單一行輸出；雙語模式下無次要語言的句子需保留一空行佔位，再空一行即為換頁）。
             </p>
           </div>
 
