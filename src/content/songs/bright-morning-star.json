@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "明亮晨星",
+      "b": "Bright Morning Star"
+    },
+    "tags": ["讚美之泉", "聖誕"],
+    "arrangement": [1001, 1, 2, 1002, 1, 2, 2, 1002, 3, 3, 2, 1005],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=1mEj_-QrEdA"
+      }
+    ],
+    "author": "讚美之泉\n詞：鄭懋柔／曲：游智婷",
+    "ccli": "7249627"
+  },
+  "sections": [
+    {
+      "name": "$V",
+      "lines": [
+        {
+          "a": "抬頭仰望 明亮的晨星",
+          "b": "Look up to see, the bright morning star"
+        },
+        {
+          "a": "神愛我們 成就了應許",
+          "b": "God loved us so, He fulfilled His word"
+        },
+        {
+          "a": "耶穌基督 神愛的證明",
+          "b": "Lord Jesus Christ, His love revealed to us"
+        },
+        {
+          "a": "每一顆心 都期待奇蹟來臨",
+          "b": "Every heart, hopes for wonders to unfold"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "明亮晨星 照耀我心",
+          "b": "Bright morning star, shine on my heart"
+        },
+        {
+          "a": "以馬內利 與我們同住",
+          "b": "Emmanuel, You are here with us"
+        },
+        {
+          "a": "道路真理 生命的主",
+          "b": "You are the way, the truth, the life"
+        },
+        {
+          "a": "我們歡慶 愛子耶穌的降臨",
+          "b": "Come one, come all, celebrate that He has come"
+        }
+      ]
+    },
+    {
+      "name": "$B",
+      "lines": [
+        {
+          "a": "哈利路亞 一起來讚美",
+          "b": "Hallelujah, we lift up our praise"
+        },
+        {
+          "a": "信靠祂的 有永生盼望",
+          "b": "Those who trust in Him will live in hope"
+        },
+        {
+          "a": "愛是盼望 愛沒有懼怕",
+          "b": "Love gives us hope, Love casts out all fear"
+        },
+        {
+          "a": "愛使我們相聚在一起",
+          "b": "Love brings us together once again"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "是為了愛",
+      "b": "It's All For Love [Jesus In A Manger]"
+    },
+    "tags": ["讚美之泉", "聖誕"],
+    "arrangement": [1001, 1, 2, 1002, 1, 2, 2, 3, 3, 2, 4],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=eC-6YkcgbtY"
+      }
+    ],
+    "originalKey": "F",
+    "ccli": "7166710",
+    "author": "讚美之泉\n詞：鄭懋柔／曲：游智婷"
+  },
+  "sections": [
+    {
+      "name": "$V",
+      "lines": [
+        {
+          "a": "平安君王 謙卑來到世上",
+          "b": "The prince of peace, He humbly came to us"
+        },
+        {
+          "a": "明亮晨星 照亮渴望的心",
+          "b": "The morning star, shines light on every heart"
+        },
+        {
+          "a": "小小嬰孩 是尊貴的君王",
+          "b": "The little babe, was wrapped in glory"
+        },
+        {
+          "a": "耶穌降生 帶來愛和盼望",
+          "b": "Lord Jesus Christ, the hope of all the earth"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "是為了愛 親愛耶穌降生在馬槽",
+          "b": "It's all for love, that in a manger, Jesus was born"
+        },
+        {
+          "a": "是為了愛 背負重擔讓我得平安",
+          "b": "It's all for love, He bore our pain and brought peace to us"
+        },
+        {
+          "a": "謝謝天父 賜下生命的禮物",
+          "b": "Thank you, Father, thank You for the gift of life"
+        },
+        {
+          "a": "謝謝耶穌 以愛帶來救贖",
+          "b": "Thank you, Jesus, with love, You came for us"
+        }
+      ]
+    },
+    {
+      "name": "$B",
+      "lines": [
+        {
+          "a": "我們敬拜 親愛耶穌",
+          "b": "We will worship our Lord, Jesus"
+        },
+        {
+          "a": "祢就是愛和平安",
+          "b": "You are love, and You are peace"
+        },
+        {
+          "a": "充滿感恩 歡慶聖誕",
+          "b": "We will give thanks on this Christmas"
+        },
+        {
+          "a": "因為耶穌為擁抱我而來",
+          "b": "Jesus came down to hold us in His arms"
+        }
+      ]
+    },
+    {
+      "name": "$E",
+      "lines": [
+        {
+          "a": "謝謝天父 賜下生命的禮物",
+          "b": "Thank you, Father, thank You for the gift of life"
+        },
+        {
+          "a": "謝謝耶穌 以愛帶來救贖",
+          "b": "Thank you, Jesus, with love, You came for us"
+        }
+      ]
+    }
+  ]
+}

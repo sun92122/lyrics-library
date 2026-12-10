@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "耶穌 超乎萬名的名",
+      "b": "Jesus, The Name Above All Names"
+    },
+    "tags": ["KUA"],
+    "arrangement": [1001, 1, 1, 3, 1002, 2, 3, 3, 4, 5, 5, 6, 6, 1],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=jmkKSCC4sMg"
+      },
+      {
+        "type": "pdf",
+        "name": "旋律譜",
+        "url": "https://kuaglobal.org/wp-content/uploads/2025/06/跨越-2024中文原創詩歌-旋律譜-耶穌超乎萬名的名.pdf"
+      },
+      {
+        "type": "pdf",
+        "name": "吉他和弦譜",
+        "url": "https://kuaglobal.org/wp-content/uploads/2025/06/跨越-2024中文原創詩歌-吉他和弦譜-耶穌超乎萬名的名.pdf"
+      }
+    ],
+    "author": "KUA\n詞／曲：林顯榮、馬箏、張哲瑄、蔡佳靈、劉蓉琪",
+    "originalKey": "C",
+    "bpm": 72
+  },
+  "sections": [
+    {
+      "name": "$V1",
+      "lines": [
+        {
+          "a": "耶穌的名 超乎萬名",
+          "b": "Jesus the name above all names"
+        },
+        {
+          "a": "道成肉身祢謙卑自己",
+          "b": "The Word became flesh, You humbled Yourself"
+        },
+        {
+          "a": "天上地下 凡有氣息",
+          "b": "Everything that has breath in heaven and on earth"
+        },
+        {
+          "a": "因耶穌聖名屈膝",
+          "b": "Will bow at the Holy name of Jesus"
+        }
+      ]
+    },
+    {
+      "name": "$V2",
+      "lines": [
+        {
+          "a": "耶穌的名 尊貴的名",
+          "b": "Jesus, Your name is noble and exalted"
+        },
+        {
+          "a": "滿有權柄 榮耀 和能力",
+          "b": "Full of authority, glory, and power"
+        },
+        {
+          "a": "超越時空 拯救萬民",
+          "b": "Transcending time and space to save all people"
+        },
+        {
+          "a": "是道路 真理生命",
+          "b": "The way, the truth and the life"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "因耶穌的名 蒙恩典站立",
+          "b": "In the name of Jesus, I stand by grace"
+        },
+        {
+          "a": "喜樂油代替悲哀 讚美衣代替憂傷",
+          "b": "The oil of joy for mourning, the garment of praise for heaviness"
+        },
+        {
+          "a": "因耶穌寶血 釋放我自由",
+          "b": "Because the precious blood of Jesus, I am set free"
+        },
+        {
+          "a": "靠著耶穌得勝的名",
+          "b": "Through the victorious name of Jesus"
+        }
+      ]
+    },
+    {
+      "name": "$E",
+      "lines": [
+        {
+          "a": "靠著耶穌得勝的名",
+          "b": "Through the victorious name of Jesus"
+        }
+      ]
+    },
+    {
+      "name": "$B1",
+      "lines": [
+        {
+          "a": "And we sing, worthy, worthy, worthy",
+          "b": "我們唱 配得 配得 配得"
+        },
+        {
+          "a": "We sing, worthy, worthy, worthy",
+          "b": "我們唱 配得 配得 配得"
+        },
+        {
+          "a": "We sing, worthy, worthy, worthy",
+          "b": "我們唱 配得 配得 配得"
+        },
+        {
+          "a": "Is Your name",
+          "b": "祢名是配得"
+        }
+      ]
+    },
+    {
+      "name": "$B2",
+      "lines": [
+        {
+          "a": "祢是配得",
+          "b": "You are worthy"
+        },
+        {
+          "a": "祢是配得",
+          "b": "You are worthy"
+        },
+        {
+          "a": "祢是配得",
+          "b": "You are worthy"
+        },
+        {
+          "a": "所有頌讚",
+          "b": "Of all praise"
+        }
+      ]
+    }
+  ]
+}

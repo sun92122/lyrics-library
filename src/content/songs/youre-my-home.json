@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "謝謝你成為我的家",
+      "b": "You're My Home"
+    },
+    "tags": ["讚美之泉", "深愛耶穌"],
+    "arrangement": [1001, 1, 2, 1002, 3, 2, 2, 1005],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=3LIs-V8zQHU"
+      }
+    ],
+    "author": "讚美之泉\n詞：鄭懋柔／曲：游智婷",
+    "ccli": "7260701",
+    "originalKey": "D"
+  },
+  "sections": [
+    {
+      "name": "$V1",
+      "lines": [
+        {
+          "a": "搖曳的樹林伴我成長",
+          "b": "Growing with trees that swayed in the wind"
+        },
+        {
+          "a": "我兒時卻愛追逐浪花",
+          "b": "Chasing the waves that crashed upon the sand"
+        },
+        {
+          "a": "第一次分享彼此願望",
+          "b": "We shared our wish, the first time we met"
+        },
+        {
+          "a": "騎著車 向前望 夢想在前方",
+          "b": "Ride our bikes, look ahead, our dreams are right ahead"
+        },
+        {
+          "a": ""
+        },
+        {
+          "a": "從太陽普照到月高掛",
+          "b": "From sunlit dawn to the moonlit sky"
+        },
+        {
+          "a": "我們總有說不完的話",
+          "b": "We talked and talked as time drifted by"
+        },
+        {
+          "a": "若我的生命是一幅畫",
+          "b": "Painting the canvas of our lives"
+        },
+        {
+          "a": "有色彩 有感動 有你才發光",
+          "b": "Colorful, beautiful, together, we will shine"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "謝謝你成為我的家",
+          "b": "I'm so thankful that you're my home"
+        },
+        {
+          "a": "人生路途一同欣賞",
+          "b": "On this journey, we're not alone"
+        },
+        {
+          "a": "歡笑淚水一起品嚐",
+          "b": "Sharing both our tears and laughter"
+        },
+        {
+          "a": "不孤單 不放棄 因為我有家",
+          "b": "With you here by my side, I know I belong"
+        },
+        {
+          "a": ""
+        },
+        {
+          "a": "謝謝你成為我的家",
+          "b": "I'm so thankful that you're my home"
+        },
+        {
+          "a": "在意我 放我在心上",
+          "b": "You care for me, and you hold me close"
+        },
+        {
+          "a": "跌倒了也不會害怕",
+          "b": "When I fall, you're there to catch me"
+        },
+        {
+          "a": "有恩典 有神蹟 在愛裡 我們一同經歷",
+          "b": "In His love, we will see miracles unfold in our lives"
+        }
+      ]
+    },
+    {
+      "name": "$V2",
+      "lines": [
+        {
+          "a": "謝謝你成為我的朋友",
+          "b": "Thank you for being my dearest friend"
+        },
+        {
+          "a": "不計較代價為我停留",
+          "b": "Staying with me through every high and low"
+        },
+        {
+          "a": "有時歡笑 有時會淚流",
+          "b": "Sometimes we laugh, sometimes tears will flow"
+        },
+        {
+          "a": "我知道 還有你 不會放棄我",
+          "b": "But I know, you're the one who won't let me go"
+        },
+        {
+          "a": ""
+        },
+        {
+          "a": "彼此珍惜 雖我們不同",
+          "b": "I'll cherish you, though we're not the same"
+        },
+        {
+          "a": "彼此鼓勵 從不分你我",
+          "b": "You strengthen me, I'll stand。by your side"
+        },
+        {
+          "a": "若我的生命是一首歌",
+          "b": "If life was like a beautiful song"
+        },
+        {
+          "a": "有詞句 有旋律 有你才唱和",
+          "b": "Lrics and melody, we're in harmony"
+        }
+      ]
+    }
+  ]
+}
