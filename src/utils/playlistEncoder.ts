@@ -10,6 +10,7 @@ export interface PlaylistItem {
   id: string; // 歌曲 ID
   t?: "H" | "D" | "S" | null; // H: header, D: description, S: separator, null: normal song
   k?: string; // 自訂使用調性 (例: "A")
+  bpm?: string; // 自訂 BPM (例: "72"，空字串表示留空)
   flow?: number[]; // 段落自訂排程 (1~n: sections[0~n-1]，負數代表雙語反轉，1001~1005: EX_FLOWS, 2000+: customFlow)
   note?: string; // 敬拜備註 (例: "開頭鋼琴引導由弱漸強")
   customFlow?: string[]; // 額外自訂段落排程 (例: ["V1", "C", "V2", "C", "Tag"])
@@ -97,13 +98,12 @@ export function formatPlaylistOutline(
     const song = songMap.get(item.id);
     const title = song ? song.titleA : item.id;
     const secondaryLanguage = getLanguageName(song?.languages?.b?.trim()) || "";
-    const keyInfo = item.k
-      ? `[調性: ${item.k}]`
-      : // : song?.originalKey
-        //   ? `[原調: ${song.originalKey}]`
-        "";
+    const keyInfo = item.k && item.k !== "-" ? `[調性: ${item.k}]` : "";
+    const bpmVal = item.bpm !== undefined ? item.bpm.trim() : "";
+    const bpmInfo = bpmVal ? `[BPM: ${bpmVal}]` : "";
+    const metaStr = [keyInfo, bpmInfo].filter(Boolean).join(" ");
 
-    lines.push(`- ${title} ${keyInfo}`);
+    lines.push(metaStr ? `- ${title} ${metaStr}` : `- ${title}`);
 
     if (item.flow && item.flow.length > 0) {
       const flowStr = item.flow

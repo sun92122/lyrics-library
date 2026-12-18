@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import {
   Dialog,
@@ -135,6 +136,7 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
     const newItem: PlaylistItem = {
       id: song.id,
       k: song.meta.originalKey,
+      bpm: song.meta.bpm !== undefined ? String(song.meta.bpm) : "",
       flow: [],
       note: "",
       customFlow: [],
@@ -302,6 +304,96 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
   const [previewLyrics, setPreviewLyrics] = useState<string | null>(null);
   const [previewSong, setPreviewSong] = useState<string | null>(null);
   const [showLyricsModal, setShowLyricsModal] = useState(false);
+  const [sectionTooltip, setSectionTooltip] = useState<{
+    title: string;
+    lyrics: string;
+    x: number;
+    y: number;
+    placement: "top" | "bottom";
+  } | null>(null);
+
+  const getSectionLyricsText = (
+    section?: {
+      name: string;
+      lines: { a: string; b?: string }[];
+    },
+    inverted = false,
+  ): string => {
+    if (!section) return "";
+    return section.lines
+      .filter((line) => line.a.trim() !== "" || Boolean(line.b?.trim()))
+      .map((line) => (inverted ? line.b?.trim() || line.a : line.a))
+      .filter((text) => text.trim() !== "")
+      .join("\n");
+  };
+
+  const showSectionTooltip = (
+    e: React.MouseEvent<HTMLElement>,
+    tooltipTitle: string,
+    lyrics: string,
+    source: "preset" | "flow" = "preset",
+  ) => {
+    if (!lyrics) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const presetsEl =
+      e.currentTarget.closest("[data-section-presets]") ??
+      e.currentTarget
+        .closest("[data-flow-builder]")
+        ?.querySelector("[data-section-presets]");
+    const presetsRect = presetsEl?.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const clampedX =
+      window.innerWidth > 320
+        ? Math.min(Math.max(centerX, 160), window.innerWidth - 160)
+        : centerX;
+
+    let placement: "top" | "bottom";
+    let y: number;
+
+    if (source === "preset") {
+      const anchorRect = presetsRect ?? rect;
+      if (anchorRect.top > 220) {
+        placement = "top";
+        y = anchorRect.top - 8;
+      } else {
+        placement = "bottom";
+        y = anchorRect.bottom + 8;
+      }
+    } else {
+      if (window.innerHeight - rect.bottom >= 180) {
+        placement = "bottom";
+        y = rect.bottom + 8;
+      } else {
+        placement = "top";
+        const topBoundary = presetsRect
+          ? Math.min(rect.top, presetsRect.top)
+          : rect.top;
+        y = topBoundary - 8;
+      }
+    }
+
+    setSectionTooltip({
+      title: tooltipTitle,
+      lyrics,
+      x: clampedX,
+      y,
+      placement,
+    });
+  };
+
+  const hideSectionTooltip = () => {
+    setSectionTooltip(null);
+  };
+
+  useEffect(() => {
+    if (!sectionTooltip) return;
+    const handleScroll = () => setSectionTooltip(null);
+    window.addEventListener("scroll", handleScroll, true);
+    return () => {
+      window.removeEventListener("scroll", handleScroll, true);
+    };
+  }, [sectionTooltip]);
 
   // Copy share URL
   const handleCopyLink = async () => {
@@ -502,7 +594,7 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                 className="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-indigo-200 hover:bg-slate-50 transition-all group"
               >
                 <div
-                  className="space-y-0.5"
+                  className="space-y-0.5 cursor-pointer"
                   onClick={() => {
                     setPreviewSong(song.meta.title.a);
                     setPreviewLyrics(getSongLyrics(song));
@@ -921,8 +1013,27 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                               <span className="w-7 h-7 rounded-xl bg-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center shadow-sm">
                                 {index + 1}
                               </span>
-                              <div>
-                                <div className="font-bold text-slate-900 text-sm">
+                              <div
+                                onClick={() => {
+                                  if (!song) return;
+                                  setPreviewSong(song.meta.title.a);
+                                  setPreviewLyrics(getSongLyrics(song));
+                                  setShowLyricsModal(true);
+                                }}
+                                title={song ? "點擊快速檢視歌詞" : undefined}
+                                className={
+                                  song
+                                    ? "cursor-pointer group/title"
+                                    : undefined
+                                }
+                              >
+                                <div
+                                  className={`font-bold text-slate-900 text-sm ${
+                                    song
+                                      ? "group-hover/title:text-indigo-600 transition-colors"
+                                      : ""
+                                  }`}
+                                >
                                   {song ? song.meta.title.a : item.id}
                                 </div>
                                 {song?.meta.title.b && (
@@ -970,9 +1081,9 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                       {/* Settings row: Custom Key & Flow */}
                       {!item.t ? (
                         <>
-                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1 border-t border-slate-200/60">
+                          <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-slate-200/60">
                             {/* Key select */}
-                            <div className="sm:col-span-4 flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 shrink-0">
                               <label className="text-xs font-medium text-slate-500 whitespace-nowrap">
                                 Key:
                               </label>
@@ -993,8 +1104,36 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                               </select>
                             </div>
 
+                            {/* BPM input */}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <label className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                                BPM:
+                              </label>
+                              <input
+                                type="number"
+                                min={1}
+                                max={300}
+                                value={
+                                  item.bpm !== undefined
+                                    ? item.bpm
+                                    : song?.meta.bpm !== undefined
+                                      ? String(song.meta.bpm)
+                                      : ""
+                                }
+                                onChange={(e) =>
+                                  updateItem(index, { bpm: e.target.value })
+                                }
+                                placeholder={
+                                  song?.meta.bpm !== undefined
+                                    ? String(song.meta.bpm)
+                                    : "-"
+                                }
+                                className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold font-mono text-slate-700 placeholder:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                              />
+                            </div>
+
                             {/* Note input */}
-                            <div className="sm:col-span-8">
+                            <div className="flex-1 min-w-[180px]">
                               <input
                                 type="text"
                                 value={item.note || ""}
@@ -1008,7 +1147,7 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                           </div>
 
                           {/* Flow Builder */}
-                          <div className="space-y-1.5">
+                          <div className="space-y-1.5" data-flow-builder>
                             <div className="flex items-center justify-between text-xs">
                               <span className="text-slate-500 font-medium">
                                 歌序
@@ -1016,17 +1155,32 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                               <span className="text-[11px] text-slate-400 ml-auto mr-1">
                                 段落：
                               </span>
-                              <div className="flex flex-wrap max-w-[80%] w-full items-center gap-1">
+                              <div
+                                className="flex flex-wrap max-w-[80%] w-full items-center gap-1"
+                                data-section-presets
+                              >
                                 {song?.sections.map((preset, presetIndex) => {
                                   const tag = getFlowName(preset.name);
                                   const tagIndex = presetIndex + 1;
+                                  const sectionLyrics =
+                                    getSectionLyricsText(preset);
                                   return (
                                     <button
                                       key={`tag-${tagIndex}`}
                                       type="button"
-                                      onClick={() =>
-                                        toggleFlowTag(index, tagIndex)
+                                      onClick={() => {
+                                        hideSectionTooltip();
+                                        toggleFlowTag(index, tagIndex);
+                                      }}
+                                      onMouseEnter={(e) =>
+                                        showSectionTooltip(
+                                          e,
+                                          tag,
+                                          sectionLyrics,
+                                          "preset",
+                                        )
                                       }
+                                      onMouseLeave={hideSectionTooltip}
                                       className="whitespace-nowrap flex-shrink-0 px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[10px] font-semibold text-slate-600 hover:text-indigo-600 transition-colors"
                                     >
                                       {tag}
@@ -1117,6 +1271,14 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                                       secondaryLanguage,
                                     );
                                     const tagColor = getFlowColor(rawTag);
+                                    const sectionLyrics = isBasicSection
+                                      ? getSectionLyricsText(
+                                          song?.sections[
+                                            Math.abs(tagIndex) - 1
+                                          ],
+                                          tagIndex < 0,
+                                        )
+                                      : "";
                                     return (
                                       <ContextMenu.Root
                                         key={`flow-${tIndex}`}
@@ -1128,6 +1290,18 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                                             key={tIndex}
                                           >
                                             <span
+                                              onMouseEnter={(e) => {
+                                                if (sectionLyrics) {
+                                                  showSectionTooltip(
+                                                    e,
+                                                    tag,
+                                                    sectionLyrics,
+                                                    "flow",
+                                                  );
+                                                }
+                                              }}
+                                              onMouseLeave={hideSectionTooltip}
+                                              onContextMenu={hideSectionTooltip}
                                               className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold border border-indigo-100"
                                               style={{
                                                 backgroundColor:
@@ -1363,6 +1537,31 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
           </div>
         </DialogPanel>
       </Dialog>
+
+      {sectionTooltip &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="tooltip"
+            style={{
+              left: sectionTooltip.x,
+              top: sectionTooltip.y,
+              transform:
+                sectionTooltip.placement === "top"
+                  ? "translate(-50%, -100%)"
+                  : "translate(-50%, 0)",
+            }}
+            className="fixed !m-0 z-50 pointer-events-none max-w-xs sm:max-w-sm max-h-56 overflow-hidden rounded-xl bg-slate-900/95 text-white shadow-xl border border-slate-700/80 px-3 py-2 text-xs space-y-1"
+          >
+            <div className="font-bold text-amber-300">
+              {sectionTooltip.title}
+            </div>
+            <div className="whitespace-pre-line leading-relaxed text-slate-100">
+              {sectionTooltip.lyrics}
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };
