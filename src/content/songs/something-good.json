@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "美好事",
+      "b": "Something Good"
+    },
+    "tags": ["Gateway", "約書亞樂團"],
+    "arrangement": [1001, 1, 2, 3, 1002, 4, 2, 3, 1002, 5, 5, 3, 6, 1005],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=qBLN_tJX3cA"
+      }
+    ],
+    "author": "詞／曲：Mark Harris, Kyle Lee & Anthony Skinner\n中譯詞：周巽光"
+  },
+  "sections": [
+    {
+      "name": "$V1",
+      "lines": [
+        {
+          "a": "當我在 驚滔駭浪中",
+          "b": "When I'm in the roughest water"
+        },
+        {
+          "a": "不會沉沒 有祢牽我",
+          "b": "I won't go under, I won't drown"
+        },
+        {
+          "a": "我感到 無法負荷",
+          "b": "And when I'm in over my head"
+        },
+        {
+          "a": "我知祢永遠不放手",
+          "b": "I know that You won't let me down"
+        }
+      ]
+    },
+    {
+      "name": "$PC",
+      "lines": [
+        {
+          "a": "就算我失落 到一無所有",
+          "b": "And when I'm broken, and down to nothing"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "我知道 美好事必定為我成就",
+          "b": "I know that You are always up to something good"
+        },
+        {
+          "a": "祢良善 總是超乎我所想所求",
+          "b": "I know that You are always up to something good"
+        },
+        {
+          "a": "祢開道路 就在曠野中",
+          "b": "You'll make a way, whatever it takes"
+        },
+        {
+          "a": "什麼祢愛都能勝過",
+          "b": "There's nothing Your love won't endure"
+        },
+        {
+          "a": "我知道 美好事必定為我成就",
+          "b": "I know that You are always up to something good"
+        }
+      ]
+    },
+    {
+      "name": "$V2",
+      "lines": [
+        {
+          "a": "就算在 死蔭幽谷中",
+          "b": "Even through the deepest valley"
+        },
+        {
+          "a": "在我前面 祢牽著我",
+          "b": "You go before me, You are here"
+        },
+        {
+          "a": "因我知 祢都不會走",
+          "b": "For I know You'll never leave me"
+        },
+        {
+          "a": "不怕 因祢愛環繞我",
+          "b": "Your love surrounds me, I won't fear"
+        }
+      ]
+    },
+    {
+      "name": "$B",
+      "lines": [
+        {
+          "a": "最黑暗的夜 祢在我身邊",
+          "b": "Through the darkest night, You are on my side"
+        },
+        {
+          "a": "祢的信實不變",
+          "b": "You are always faithful"
+        },
+        {
+          "a": ""
+        },
+        {
+          "a": "恐懼和疑惑 都在祢手中",
+          "b": "Through my fear and doubt, You will lead me out"
+        },
+        {
+          "a": "靠著祢我勝過",
+          "b": "You are always able"
+        }
+      ]
+    },
+    {
+      "name": "$E",
+      "lines": [
+        {
+          "a": "祢開道路 就在曠野中",
+          "b": "You'll make a way, whatever it takes"
+        },
+        {
+          "a": "什麼祢愛都能勝過",
+          "b": "There's nothing Your love won't endure"
+        },
+        {
+          "a": "我知道 美好事必定為我成就",
+          "b": "I know that You are always up to something good"
+        }
+      ]
+    }
+  ]
+}
