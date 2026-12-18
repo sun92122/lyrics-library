@@ -66,7 +66,7 @@ import {
 function songNameNormalize(name: string | null | undefined): string {
   if (!name) return "";
   return name
-    .replaceAll(/[\s,-\[\]()’‘`‛ʼʻʽ＇'/\\]+/g, "-")
+    .replaceAll(/[\s,\-\[\]\(\)’‘`‛ʼʻʽ＇'\/\\]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
 }
