@@ -39,6 +39,11 @@ import {
   PlaylistProModal,
   type PlaylistSongItem,
 } from "@/components/PlaylistProModal";
+import {
+  SectionLyricsTooltip,
+  getSectionLyricsText,
+  useSectionLyricsTooltip,
+} from "@/components/SectionLyricsTooltip";
 
 export interface PlaylistViewerProps {
   availableSongs: SongWithId[];
@@ -60,6 +65,11 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
   }, [availableSongs]);
 
   const [isProModalOpen, setIsProModalOpen] = useState(false);
+  const {
+    tooltip: sectionTooltip,
+    showTooltip: showSectionTooltip,
+    hideTooltip: hideSectionTooltip,
+  } = useSectionLyricsTooltip();
 
   // List of valid song items in the playlist
   const playlistSongs = useMemo<PlaylistSongItem[]>(() => {
@@ -571,6 +581,15 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
                         secondaryLanguage,
                       );
                       const tagColor = getFlowColor(rawTag);
+                      const isBasicSection =
+                        Math.abs(tagId) >= 1 &&
+                        Math.abs(tagId) <= (song?.sections.length || 0);
+                      const sectionLyrics = isBasicSection
+                        ? getSectionLyricsText(
+                            song?.sections[Math.abs(tagId) - 1],
+                            tagId < 0,
+                          )
+                        : "";
 
                       return (
                         <div
@@ -578,6 +597,17 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
                           key={tIndex}
                         >
                           <span
+                            onMouseEnter={(e) => {
+                              if (sectionLyrics) {
+                                showSectionTooltip(
+                                  e,
+                                  tag,
+                                  sectionLyrics,
+                                  "flow",
+                                );
+                              }
+                            }}
+                            onMouseLeave={hideSectionTooltip}
                             className="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-100/80"
                             style={{
                               backgroundColor: tagColor + "22",
@@ -626,6 +656,8 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
         playlistDate={payload.d}
         songs={playlistSongs}
       />
+
+      <SectionLyricsTooltip tooltip={sectionTooltip} />
     </div>
   );
 };

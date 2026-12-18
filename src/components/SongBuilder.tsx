@@ -51,6 +51,11 @@ import {
 import { YoutubePreview } from "@/components/YoutubePreview";
 import { LyricsViewer } from "@/components/LyricsViewer";
 import {
+  SectionLyricsTooltip,
+  getSectionLyricsText,
+  useSectionLyricsTooltip,
+} from "@/components/SectionLyricsTooltip";
+import {
   createLyricsHighlight,
   replacePronounsAndSelect,
   undoAction,
@@ -829,6 +834,11 @@ export const SongBuilder: React.FC = () => {
     message: string;
   } | null>(null);
   const [assetSyncVersion, setAssetSyncVersion] = useState(0);
+  const {
+    tooltip: sectionTooltip,
+    showTooltip: showSectionTooltip,
+    hideTooltip: hideSectionTooltip,
+  } = useSectionLyricsTooltip();
 
   const editorViewRef = useRef<EditorView | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -1699,21 +1709,26 @@ export const SongBuilder: React.FC = () => {
           <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
             <h2 className="text-lg font-bold text-slate-900">設定預設編曲</h2>
             {/* Flow Builder */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5" data-flow-builder>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500 font-medium">歌序</span>
                 <span className="text-[11px] text-slate-400 ml-auto mr-1">
                   段落：
                 </span>
-                <div className="flex flex-wrap max-w-[80%] w-full items-center gap-1">
+                <div
+                  className="flex flex-wrap max-w-[80%] w-full items-center gap-1"
+                  data-section-presets
+                >
                   {sections.map((preset, presetIndex) => {
                     const tag = getFlowName(preset.name);
                     const tagIndex = presetIndex + 1;
+                    const sectionLyrics = getSectionLyricsText(preset);
                     return (
                       <button
                         key={`tag-${tagIndex}`}
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          hideSectionTooltip();
                           setMeta((prev) => {
                             const newArrangement = prev.arrangement
                               ? [...prev.arrangement]
@@ -1723,8 +1738,12 @@ export const SongBuilder: React.FC = () => {
                               ...prev,
                               arrangement: newArrangement,
                             };
-                          })
+                          });
+                        }}
+                        onMouseEnter={(e) =>
+                          showSectionTooltip(e, tag, sectionLyrics, "preset")
                         }
+                        onMouseLeave={hideSectionTooltip}
                         className="whitespace-nowrap flex-shrink-0 px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[10px] font-semibold text-slate-600 hover:text-indigo-600 transition-colors"
                       >
                         {tag}
@@ -1779,6 +1798,12 @@ export const SongBuilder: React.FC = () => {
                         secondaryLanguage,
                       );
                       const tagColor = getFlowColor(rawTag);
+                      const sectionLyrics = isBasicSection
+                        ? getSectionLyricsText(
+                            sections[Math.abs(tagIndex) - 1],
+                            tagIndex < 0,
+                          )
+                        : "";
                       return (
                         <div
                           className="mt-1 inline-block text-wrap items-center"
@@ -1787,6 +1812,18 @@ export const SongBuilder: React.FC = () => {
                           <ContextMenu.Root modal={false}>
                             <ContextMenu.Trigger asChild>
                               <span
+                                onMouseEnter={(e) => {
+                                  if (sectionLyrics) {
+                                    showSectionTooltip(
+                                      e,
+                                      tag,
+                                      sectionLyrics,
+                                      "flow",
+                                    );
+                                  }
+                                }}
+                                onMouseLeave={hideSectionTooltip}
+                                onContextMenu={hideSectionTooltip}
                                 className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-semibold border border-indigo-100"
                                 style={{
                                   backgroundColor: tagColor + "22",
@@ -2038,6 +2075,7 @@ export const SongBuilder: React.FC = () => {
           {downloadComponent}
         </div>
       </div>
+      <SectionLyricsTooltip tooltip={sectionTooltip} />
     </div>
   );
 };

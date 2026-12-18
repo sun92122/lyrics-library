@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { createPortal } from "react-dom";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import {
   Dialog,
@@ -34,6 +33,11 @@ import {
   buildAutoYoutubePlaylist,
 } from "@/utils/youtube";
 import { YoutubePreview } from "@/components/YoutubePreview";
+import {
+  SectionLyricsTooltip,
+  getSectionLyricsText,
+  useSectionLyricsTooltip,
+} from "@/components/SectionLyricsTooltip";
 import {
   Search,
   Plus,
@@ -304,96 +308,11 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
   const [previewLyrics, setPreviewLyrics] = useState<string | null>(null);
   const [previewSong, setPreviewSong] = useState<string | null>(null);
   const [showLyricsModal, setShowLyricsModal] = useState(false);
-  const [sectionTooltip, setSectionTooltip] = useState<{
-    title: string;
-    lyrics: string;
-    x: number;
-    y: number;
-    placement: "top" | "bottom";
-  } | null>(null);
-
-  const getSectionLyricsText = (
-    section?: {
-      name: string;
-      lines: { a: string; b?: string }[];
-    },
-    inverted = false,
-  ): string => {
-    if (!section) return "";
-    return section.lines
-      .filter((line) => line.a.trim() !== "" || Boolean(line.b?.trim()))
-      .map((line) => (inverted ? line.b?.trim() || line.a : line.a))
-      .filter((text) => text.trim() !== "")
-      .join("\n");
-  };
-
-  const showSectionTooltip = (
-    e: React.MouseEvent<HTMLElement>,
-    tooltipTitle: string,
-    lyrics: string,
-    source: "preset" | "flow" = "preset",
-  ) => {
-    if (!lyrics) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const presetsEl =
-      e.currentTarget.closest("[data-section-presets]") ??
-      e.currentTarget
-        .closest("[data-flow-builder]")
-        ?.querySelector("[data-section-presets]");
-    const presetsRect = presetsEl?.getBoundingClientRect();
-
-    const centerX = rect.left + rect.width / 2;
-    const clampedX =
-      window.innerWidth > 320
-        ? Math.min(Math.max(centerX, 160), window.innerWidth - 160)
-        : centerX;
-
-    let placement: "top" | "bottom";
-    let y: number;
-
-    if (source === "preset") {
-      const anchorRect = presetsRect ?? rect;
-      if (anchorRect.top > 220) {
-        placement = "top";
-        y = anchorRect.top - 8;
-      } else {
-        placement = "bottom";
-        y = anchorRect.bottom + 8;
-      }
-    } else {
-      if (window.innerHeight - rect.bottom >= 180) {
-        placement = "bottom";
-        y = rect.bottom + 8;
-      } else {
-        placement = "top";
-        const topBoundary = presetsRect
-          ? Math.min(rect.top, presetsRect.top)
-          : rect.top;
-        y = topBoundary - 8;
-      }
-    }
-
-    setSectionTooltip({
-      title: tooltipTitle,
-      lyrics,
-      x: clampedX,
-      y,
-      placement,
-    });
-  };
-
-  const hideSectionTooltip = () => {
-    setSectionTooltip(null);
-  };
-
-  useEffect(() => {
-    if (!sectionTooltip) return;
-    const handleScroll = () => setSectionTooltip(null);
-    window.addEventListener("scroll", handleScroll, true);
-    return () => {
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [sectionTooltip]);
+  const {
+    tooltip: sectionTooltip,
+    showTooltip: showSectionTooltip,
+    hideTooltip: hideSectionTooltip,
+  } = useSectionLyricsTooltip();
 
   // Copy share URL
   const handleCopyLink = async () => {
@@ -1538,30 +1457,7 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
         </DialogPanel>
       </Dialog>
 
-      {sectionTooltip &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            role="tooltip"
-            style={{
-              left: sectionTooltip.x,
-              top: sectionTooltip.y,
-              transform:
-                sectionTooltip.placement === "top"
-                  ? "translate(-50%, -100%)"
-                  : "translate(-50%, 0)",
-            }}
-            className="fixed !m-0 z-50 pointer-events-none max-w-xs sm:max-w-sm max-h-56 overflow-hidden rounded-xl bg-slate-900/95 text-white shadow-xl border border-slate-700/80 px-3 py-2 text-xs space-y-1"
-          >
-            <div className="font-bold text-amber-300">
-              {sectionTooltip.title}
-            </div>
-            <div className="whitespace-pre-line leading-relaxed text-slate-100">
-              {sectionTooltip.lyrics}
-            </div>
-          </div>,
-          document.body,
-        )}
+      <SectionLyricsTooltip tooltip={sectionTooltip} />
     </div>
   );
 };
