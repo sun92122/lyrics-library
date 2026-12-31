@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "languages": {
+      "a": "zh",
+      "b": "en"
+    },
+    "title": {
+      "a": "祢是我的一切",
+      "b": "You Are My All In All"
+    },
+    "tags": [],
+    "arrangement": [1001, 1, 2, 1002, 1, 2, 3, 4, 2, 2, 6, 6, 1005],
+    "assets": [
+      {
+        "type": "youtube",
+        "name": "YouTube",
+        "url": "https://www.youtube.com/watch?v=8xIV2-JyQLo"
+      }
+    ],
+    "author": "詞／曲：James Wright"
+  },
+  "sections": [
+    {
+      "name": "$V",
+      "lines": [
+        {
+          "a": "祢是我依靠的力量",
+          "b": "You are my strength when I am weak"
+        },
+        {
+          "a": "祢是我尋求的寶藏",
+          "b": "You are the treasure that I seek"
+        },
+        {
+          "a": "祢是我的一切",
+          "b": "You are my all in all"
+        },
+        {
+          "a": ""
+        },
+        {
+          "a": "祢好比貴重的珍寶",
+          "b": "Seeking You as a precious jewel"
+        },
+        {
+          "a": "我怎能放棄祢不要",
+          "b": "Lord to give up I'd be a fool"
+        },
+        {
+          "a": "祢是我的一切",
+          "b": "You are my all in all"
+        }
+      ]
+    },
+    {
+      "name": "$C",
+      "lines": [
+        {
+          "a": "耶穌神羔羊",
+          "b": "Jesus Lamb of God"
+        },
+        {
+          "a": "配得大讚美",
+          "b": "Worthy is Your name"
+        },
+        {
+          "a": "耶穌神羔羊",
+          "b": "Jesus Lamb of God"
+        },
+        {
+          "a": "配得大讚美",
+          "b": "Worthy is Your name"
+        }
+      ]
+    },
+    {
+      "name": "$V1",
+      "lines": [
+        {
+          "a": "祢是我依靠的力量",
+          "b": "You are my strength when I am weak"
+        },
+        {
+          "a": "祢是我尋求的寶藏",
+          "b": "You are the treasure that I seek"
+        },
+        {
+          "a": "祢是我的一切",
+          "b": "You are my all in all"
+        }
+      ]
+    },
+    {
+      "name": "$V2",
+      "lines": [
+        {
+          "a": "擔當我罪債和羞辱",
+          "b": "Taking my sin my cross my shame"
+        },
+        {
+          "a": "死裡復活 我蒙救贖",
+          "b": "Rising again I bless your name"
+        },
+        {
+          "a": "祢是我的一切",
+          "b": "You are my all in all"
+        }
+      ]
+    },
+    {
+      "name": "$V3",
+      "lines": [
+        {
+          "a": "當我跌倒 祢扶持我",
+          "b": "When I fall down you pick me up"
+        },
+        {
+          "a": "當我乾渴 祢充滿我",
+          "b": "When I am dry You fill my cup"
+        },
+        {
+          "a": "祢是我的一切",
+          "b": "You are my all in all"
+        }
+      ]
+    },
+    {
+      "name": "$E",
+      "lines": [
+        {
+          "a": "配得大讚美",
+          "b": "Worthy is Your name"
+        }
+      ]
+    }
+  ]
+}
