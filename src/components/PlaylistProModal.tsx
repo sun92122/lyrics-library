@@ -32,6 +32,11 @@ export interface PlaylistSongItem {
   item: PlaylistItem;
   song: SongWithId;
   index: number;
+  isCustom?: boolean;
+}
+
+function sanitizeFilename(name: string): string {
+  return name.replace(/[\\/:*?"<>|]/g, "_").trim() || "song";
 }
 
 export interface PlaylistProModalProps {
@@ -71,8 +76,10 @@ export const PlaylistProModal: React.FC<PlaylistProModalProps> = ({
 
   // Download a single song as .pro file
   const handleDownloadSingle = (entry: PlaylistSongItem) => {
+    const entryKey = `${entry.song.id}-${entry.index}`;
+    const safeTitle = sanitizeFilename(entry.song.meta.title.a);
     try {
-      setDownloadingSingleId(entry.song.id);
+      setDownloadingSingleId(entryKey);
       const proFormat = getProFormat(entry.song, options, entry.item.flow);
       if (!proFormat) {
         throw new Error(`無法產生 ${entry.song.meta.title.a} 的 ProFormat。`);
@@ -88,13 +95,13 @@ export const PlaylistProModal: React.FC<PlaylistProModalProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${entry.song.meta.title.a}.pro`;
+      a.download = `${safeTitle}.pro`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showNotification(`已下載 ${entry.song.meta.title.a}.pro`);
+      showNotification(`已下載 ${safeTitle}.pro`);
     } catch (err: any) {
       console.error(err);
       showNotification(err?.message || "下載失敗，請稍後再試。", true);
@@ -117,7 +124,8 @@ export const PlaylistProModal: React.FC<PlaylistProModalProps> = ({
         try {
           const proFormat = getProFormat(entry.song, options, entry.item.flow);
           const proFile = getProFile(proFormat);
-          const filename = `${String(entry.index + 1).padStart(2, "0")} - ${entry.song.meta.title.a}.pro`;
+          const safeTitle = sanitizeFilename(entry.song.meta.title.a);
+          const filename = `${String(i + 1).padStart(2, "0")} - ${safeTitle}.pro`;
 
           zipEntries.push({
             name: filename,
@@ -184,8 +192,9 @@ export const PlaylistProModal: React.FC<PlaylistProModalProps> = ({
           });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
+          const safeTitle = sanitizeFilename(entry.song.meta.title.a);
           a.href = url;
-          a.download = `${entry.song.meta.title.a}.pro`;
+          a.download = `${safeTitle}.pro`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -331,8 +340,9 @@ export const PlaylistProModal: React.FC<PlaylistProModalProps> = ({
               ) : (
                 <div className="space-y-2.5">
                   {songs.map((entry, index) => {
-                    const { song, item } = entry;
-                    const isDownloadingThis = downloadingSingleId === song.id;
+                    const { song, item, isCustom } = entry;
+                    const entryKey = `${song.id}-${entry.index}`;
+                    const isDownloadingThis = downloadingSingleId === entryKey;
                     const flow = item.flow || [];
                     const customFlow = item.customFlow || [];
 
@@ -347,8 +357,15 @@ export const PlaylistProModal: React.FC<PlaylistProModalProps> = ({
                           </span>
 
                           <div className="min-w-0">
-                            <div className="font-bold text-sm text-slate-900 truncate">
-                              {song.meta.title.a}
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <div className="font-bold text-sm text-slate-900 truncate">
+                                {song.meta.title.a}
+                              </div>
+                              {isCustom && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/80 text-[10px] font-semibold flex-shrink-0">
+                                  自訂
+                                </span>
+                              )}
                             </div>
                             <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
                               {song.meta.title.b && (

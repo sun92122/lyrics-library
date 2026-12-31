@@ -24,12 +24,20 @@ export const SongViewContainer: React.FC<SongViewContainerProps> = ({
       const hash = window.location.hash;
       setCurrentHash(decodeURIComponent(hash));
 
-      // #{key}---{flow}---{customFlow}
-      const match = hash.match(/#([^#]+)---([^#]*)---([^#]*)/);
-      if (match) {
-        const keyParam = match[1];
-        const flowParam = match[2] ?? undefined;
-        const customFlowParam = match[3] ?? undefined;
+      // #{key}---{flow}---{customFlow}[---{encodedPlaylist}]
+      const rawHash = hash.startsWith("#") ? hash.slice(1) : hash;
+      const parts = rawHash.split("---");
+      if (parts.length >= 3) {
+        const safeDecode = (val: string) => {
+          try {
+            return decodeURIComponent(val);
+          } catch {
+            return val;
+          }
+        };
+        const keyParam = safeDecode(parts[0] || "");
+        const flowParam = parts[1] ?? "";
+        const customFlowParam = safeDecode(parts[2] || "");
 
         if (keyParam) {
           setCurrentKey(keyParam);

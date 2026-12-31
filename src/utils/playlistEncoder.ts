@@ -1,10 +1,15 @@
 import LZString from "lz-string";
+import type { SongWithId } from "@/content.config";
 import {
   getFlowTagByIndex,
   getFlowName,
   formatFlowTagName,
 } from "@/constants/flow";
 import { getLanguageName } from "@/constants/languages";
+import {
+  isCustomSongId,
+  validateSongData,
+} from "@/utils/songValidator";
 
 export interface PlaylistItem {
   id: string; // 歌曲 ID
@@ -22,6 +27,7 @@ export interface PlaylistPayload {
   s: PlaylistItem[];
   yt?: boolean; // 是否啟用 YouTube 播放列表 (預設開啟: undefined / true，false 為關閉)
   ytUrl?: string; // 自訂 YouTube 播放列表連結 (留空時自動彙整每首歌第一個 YouTube 連結)
+  cs?: SongWithId[]; // 可選的自訂歌曲陣列 (僅在歌單有使用自訂曲目時包含)
 }
 
 /**
@@ -38,7 +44,14 @@ export function encodePlaylist(payload: PlaylistPayload): string {
 export function decodePlaylist(encoded: string): PlaylistPayload | null {
   if (!encoded) return null;
   try {
-    const decompressed = LZString.decompressFromEncodedURIComponent(encoded);
+    let normalized = encoded;
+    try {
+      normalized = decodeURIComponent(encoded);
+    } catch {
+      normalized = encoded;
+    }
+    normalized = normalized.replace(/ /g, "+");
+    const decompressed = LZString.decompressFromEncodedURIComponent(normalized);
     if (!decompressed) return null;
     const parsed = JSON.parse(decompressed);
     if (parsed && Array.isArray(parsed.s)) {
@@ -51,6 +64,34 @@ export function decodePlaylist(encoded: string): PlaylistPayload | null {
       if (typeof parsed.ytUrl !== "string") {
         delete result.ytUrl;
       }
+      if (Array.isArray(parsed.cs)) {
+        const seenIds = new Set<string>();
+        const validatedCustomSongs: SongWithId[] = [];
+        for (const entry of parsed.cs) {
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+            continue;
+          }
+          const rawId =
+            typeof (entry as Record<string, unknown>).id === "string"
+              ? ((entry as Record<string, unknown>).id as string).trim()
+              : "";
+          if (!rawId || seenIds.has(rawId)) continue;
+          const validation = validateSongData(entry);
+          if (!validation.success) continue;
+          seenIds.add(rawId);
+          validatedCustomSongs.push({
+            id: rawId,
+            ...validation.data,
+          });
+        }
+        if (validatedCustomSongs.length > 0) {
+          result.cs = validatedCustomSongs;
+        } else {
+          delete result.cs;
+        }
+      } else {
+        delete result.cs;
+      }
       return result;
     }
     return null;
@@ -58,6 +99,43 @@ export function decodePlaylist(encoded: string): PlaylistPayload | null {
     console.error("Failed to decode playlist:", err);
     return null;
   }
+}
+
+/**
+ * Builds unified lookup maps for official library songs and playlist custom songs.
+ */
+export function buildPlaylistSongMaps(
+  availableSongs: SongWithId[],
+  customSongs?: SongWithId[],
+): {
+  officialMap: Map<string, SongWithId>;
+  customMap: Map<string, SongWithId>;
+  mergedMap: Map<string, SongWithId>;
+  isCustomSong: (id: string) => boolean;
+} {
+  const officialMap = new Map(availableSongs.map((s) => [s.id, s]));
+  const customMap = new Map<string, SongWithId>();
+
+  if (Array.isArray(customSongs)) {
+    for (const song of customSongs) {
+      if (song?.id) {
+        customMap.set(song.id, song);
+      }
+    }
+  }
+
+  const mergedMap = new Map<string, SongWithId>(officialMap);
+  for (const [id, song] of customMap.entries()) {
+    if (isCustomSongId(id) || !officialMap.has(id)) {
+      mergedMap.set(id, song);
+    }
+  }
+
+  const isCustomSong = (id: string): boolean => {
+    return isCustomSongId(id) || (!officialMap.has(id) && customMap.has(id));
+  };
+
+  return { officialMap, customMap, mergedMap, isCustomSong };
 }
 
 /**

@@ -1,0 +1,15 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { CustomSongViewer } from "@/components/CustomSongViewer";
+import { LyricsModal } from "@/components/LyricsModal";
+---
+
+<Layout
+  title="自訂歌曲 - Lyrics Library"
+  description="檢視歌單中未收錄於 Lyrics Library 的自訂歌曲歌詞與 ProPresenter 匯出"
+>
+  <CustomSongViewer client:load />
+
+  <!-- Modal Preview -->
+  <LyricsModal client:only />
+</Layout>

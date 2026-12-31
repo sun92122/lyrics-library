@@ -28,37 +28,46 @@ const pageTitle = `${song.meta.title.a}${song.meta.title.b ? ` (${song.meta.titl
 ---
 
 <script>
-  const params = new URLSearchParams(window.location.search);
-  const playlistHash = params.get("playlist") || "";
-  const libraryId = params.get("library") || "";
-
-  const backToHomeLink = document.getElementById("back-to-home-link");
-  if (playlistHash) {
-    const backToPlaylistLink = document.getElementById("back-to-playlist-link");
-    if (backToPlaylistLink) {
-      backToPlaylistLink.setAttribute("href", `/playlist#data=${playlistHash}`);
-      backToPlaylistLink.style.display = "inline-flex";
-      if (backToHomeLink) {
-        backToHomeLink.style.display = "none";
+  function updateBackLinks() {
+    const params = new URLSearchParams(window.location.search);
+    let playlistHash = params.get("playlist") || "";
+    if (!playlistHash && window.location.hash) {
+      const rawHash = window.location.hash.startsWith("#")
+        ? window.location.hash.slice(1)
+        : window.location.hash;
+      const parts = rawHash.split("---");
+      if (parts.length >= 4) {
+        playlistHash = parts.slice(3).join("---");
       }
     }
-  } else if (libraryId) {
+    const libraryId = params.get("library") || "";
+
+    const backToHomeLink = document.getElementById("back-to-home-link");
+    const backToPlaylistLink = document.getElementById("back-to-playlist-link");
     const backToLibraryLink = document.getElementById("back-to-library-link");
-    if (backToLibraryLink) {
+
+    if (playlistHash && backToPlaylistLink) {
+      backToPlaylistLink.setAttribute("href", `/playlist#data=${playlistHash}`);
+      backToPlaylistLink.style.display = "inline-flex";
+      if (backToLibraryLink) backToLibraryLink.style.display = "none";
+      if (backToHomeLink) backToHomeLink.style.display = "none";
+    } else if (libraryId && backToLibraryLink) {
       backToLibraryLink.setAttribute(
         "href",
         `/libraries/${encodeURIComponent(libraryId)}`,
       );
       backToLibraryLink.style.display = "inline-flex";
-    }
-    if (backToHomeLink) {
-      backToHomeLink.style.display = "none";
-    }
-  } else {
-    if (backToHomeLink) {
-      backToHomeLink.style.display = "inline-flex";
+      if (backToPlaylistLink) backToPlaylistLink.style.display = "none";
+      if (backToHomeLink) backToHomeLink.style.display = "none";
+    } else {
+      if (backToPlaylistLink) backToPlaylistLink.style.display = "none";
+      if (backToLibraryLink) backToLibraryLink.style.display = "none";
+      if (backToHomeLink) backToHomeLink.style.display = "inline-flex";
     }
   }
+
+  updateBackLinks();
+  document.addEventListener("astro:page-load", updateBackLinks);
 </script>
 
 <Layout title={pageTitle} description={`詩歌歌詞：${song.meta.title.a}`}>

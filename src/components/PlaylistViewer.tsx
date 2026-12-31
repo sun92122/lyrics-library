@@ -9,6 +9,7 @@ import {
 import { getLanguageName } from "@/constants/languages";
 import {
   decodePlaylist,
+  buildPlaylistSongMaps,
   formatPlaylistOutline,
   type PlaylistPayload,
 } from "@/utils/playlistEncoder";
@@ -59,10 +60,10 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
   const [currentHash, setCurrentHash] = useState("");
   const [isYoutubeExpanded, setIsYoutubeExpanded] = useState(true);
 
-  // Map song ID to song data
-  const songMap = useMemo(() => {
-    return new Map(availableSongs.map((s) => [s.id, s]));
-  }, [availableSongs]);
+  // Map song ID to song data (merging official library + playlist custom songs)
+  const { mergedMap: songMap, isCustomSong } = useMemo(() => {
+    return buildPlaylistSongMaps(availableSongs, payload?.cs);
+  }, [availableSongs, payload?.cs]);
 
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const {
@@ -79,11 +80,11 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
       if (item.t) return;
       const song = songMap.get(item.id);
       if (song) {
-        list.push({ item, song, index });
+        list.push({ item, song, index, isCustom: isCustomSong(item.id) });
       }
     });
     return list;
-  }, [payload, songMap]);
+  }, [payload, songMap, isCustomSong]);
 
   const isYoutubeEnabled = payload ? payload.yt !== false : false;
   const customYoutubeRawUrl =
@@ -191,7 +192,7 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
         languages?: { a: string; b?: string };
       }
     >();
-    availableSongs.forEach((s) => {
+    songMap.forEach((s) => {
       outlineMap.set(s.id, {
         titleA: s.meta.title.a,
         titleB: s.meta.title.b,
@@ -490,6 +491,7 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
           }
 
           const song = songMap.get(item.id);
+          const isCustom = isCustomSong(item.id);
           const originalKey = song?.meta.originalKey?.trim() || "";
           const resolvedKey =
             item.k !== undefined ? item.k.trim() : originalKey;
@@ -504,10 +506,16 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
           const flow = item.flow || [];
           const customFlow = item.customFlow || [];
           const sondIndex = playlistSongs.findIndex((s) => s.item === item);
+          const encodedPlaylist = currentHash.startsWith("#data=")
+            ? currentHash.slice(6)
+            : "";
 
-          const songUrl =
-            `/songs/${item.id}?playlist=${encodeURIComponent(currentHash.slice(6))}` +
-            `#${encodeURIComponent(displayKey || originalKey || "C")}---${flow.join(",")}---${encodeURIComponent(customFlow.join(","))}`;
+          const songUrl = isCustom
+            ? `/songs/custom#item=${index}&data=${encodedPlaylist}`
+            : encodedPlaylist.length > 1500
+              ? `/songs/${item.id}#${encodeURIComponent(displayKey || originalKey || "C")}---${flow.join(",")}---${encodeURIComponent(customFlow.join(","))}---${encodedPlaylist}`
+              : `/songs/${item.id}?playlist=${encodeURIComponent(encodedPlaylist)}` +
+                `#${encodeURIComponent(displayKey || originalKey || "C")}---${flow.join(",")}---${encodeURIComponent(customFlow.join(","))}`;
 
           return (
             <div
@@ -515,50 +523,77 @@ export const PlaylistViewer: React.FC<PlaylistViewerProps> = ({
               className="group block p-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all space-y-4"
             >
               {/* Header row */}
-              <a
-                href={songUrl}
-                className="flex flex-wrap items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-4">
-                  <span className="w-10 h-10 rounded-2xl bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-mono text-base font-bold flex items-center justify-center transition-colors shadow-sm">
-                    {sondIndex + 1}
-                  </span>
+              {song ? (
+                <a
+                  href={songUrl}
+                  className="flex flex-wrap items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="w-10 h-10 rounded-2xl bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white text-indigo-700 font-mono text-base font-bold flex items-center justify-center transition-colors shadow-sm">
+                      {sondIndex + 1}
+                    </span>
 
-                  <div>
-                    <h2 className="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                      {song ? song.meta.title.a : item.id}
-                    </h2>
-                    {song?.meta.title.b && (
-                      <span className="text-xs text-slate-400 font-normal">
-                        {song.meta.title.b}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex flex-col gap-2">
-                    {/* Key Badge */}
-                    {displayKey ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold font-mono">
-                        <Music className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Key: {displayKey}</span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                          {song.meta.title.a}
+                        </h2>
+                        {isCustom && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 text-[11px] font-semibold">
+                            自訂曲目
+                          </span>
+                        )}
                       </div>
-                    ) : null}
-                    {displayBpm && (
-                      <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold font-mono">
-                        <span className="font-normal text-slate-400">BPM:</span>
-                        <span>{displayBpm}</span>
-                      </div>
-                    )}
+                      {song.meta.title.b && (
+                        <span className="text-xs text-slate-400 font-normal">
+                          {song.meta.title.b}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition-transform pl-1">
-                    <span>檢視</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex flex-col gap-2">
+                      {/* Key Badge */}
+                      {displayKey ? (
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold font-mono">
+                          <Music className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Key: {displayKey}</span>
+                        </div>
+                      ) : null}
+                      {displayBpm && (
+                        <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold font-mono">
+                          <span className="font-normal text-slate-400">
+                            BPM:
+                          </span>
+                          <span>{displayBpm}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition-transform pl-1">
+                      <span>檢視</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </a>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-4 opacity-75">
+                  <div className="flex items-center gap-4">
+                    <span className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 font-mono text-base font-bold flex items-center justify-center">
+                      ?
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-slate-700">
+                        {item.id}
+                      </h2>
+                      <p className="text-xs text-rose-500">
+                        找不到此曲目資料（可能已從曲庫移除或連結未包含自訂歌曲）
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </a>
+              )}
 
               {/* Flow Sequence Chips */}
               {flow.length > 0 && (

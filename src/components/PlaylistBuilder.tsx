@@ -24,10 +24,17 @@ import {
 import {
   encodePlaylist,
   decodePlaylist,
+  buildPlaylistSongMaps,
   formatPlaylistOutline,
   type PlaylistPayload,
   type PlaylistItem,
 } from "@/utils/playlistEncoder";
+import { compactSongData, isCustomSongId } from "@/utils/songValidator";
+import {
+  loadPersonalSongs,
+  savePersonalSongs,
+} from "@/utils/personalSongs";
+import { PersonalSongLibrary } from "@/components/PersonalSongLibrary";
 import {
   analyzeYoutubeUrl,
   buildAutoYoutubePlaylist,
@@ -54,6 +61,7 @@ import {
   ListVideo,
   X,
   AlertCircle,
+  BookmarkPlus,
 } from "lucide-react";
 
 export interface PlaylistBuilderProps {
@@ -76,16 +84,34 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedOutline, setCopiedOutline] = useState(false);
   const [origin, setOrigin] = useState("");
+  const [personalSongs, setPersonalSongs] = useState<SongWithId[]>([]);
+  const [playlistCustomSongs, setPlaylistCustomSongs] = useState<
+    Record<string, SongWithId>
+  >({});
+  const [storageError, setStorageError] = useState<string | null>(null);
 
-  // Map song ID to song data
-  const songMap = useMemo(() => {
-    return new Map(availableSongs.map((s) => [s.id, s]));
-  }, [availableSongs]);
+  const personalSongMap = useMemo(() => {
+    return new Map(personalSongs.map((s) => [s.id, s]));
+  }, [personalSongs]);
 
-  // Load from hash if present on client
+  // Merge official songs, playlist custom song snapshots, and live personal library
+  const { officialMap, mergedMap: songMap, isCustomSong } = useMemo(() => {
+    const customMap = new Map<string, SongWithId>();
+    Object.values(playlistCustomSongs).forEach((s) => {
+      customMap.set(s.id, s);
+    });
+    personalSongs.forEach((s) => {
+      customMap.set(s.id, s);
+    });
+    return buildPlaylistSongMaps(availableSongs, Array.from(customMap.values()));
+  }, [availableSongs, playlistCustomSongs, personalSongs]);
+
+  // Load personal library from localStorage and playlist data from hash on client
   useEffect(() => {
     if (typeof window !== "undefined") {
       setOrigin(window.location.origin);
+      setPersonalSongs(loadPersonalSongs());
+
       if (window.location.hash.startsWith("#data=")) {
         const encoded = window.location.hash.slice(6);
         const decoded = decodePlaylist(encoded);
@@ -93,6 +119,13 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
           if (decoded.t) setTitle(decoded.t);
           if (decoded.d) setDate(decoded.d);
           if (Array.isArray(decoded.s)) setItems(decoded.s);
+          if (Array.isArray(decoded.cs) && decoded.cs.length > 0) {
+            const loadedCustom: Record<string, SongWithId> = {};
+            decoded.cs.forEach((cs) => {
+              loadedCustom[cs.id] = cs;
+            });
+            setPlaylistCustomSongs(loadedCustom);
+          }
           setEnableYoutube(decoded.yt !== false);
           const loadedYtUrl =
             typeof decoded.ytUrl === "string" ? decoded.ytUrl : "";
@@ -135,8 +168,81 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
       .join("\n");
   };
 
+  // Import custom songs into localStorage personal library
+  const handleImportPersonalSongs = (imported: SongWithId[]) => {
+    const existingIds = new Set(personalSongs.map((s) => s.id));
+    let addedCount = 0;
+    let updatedCount = 0;
+
+    const nextMap = new Map(personalSongs.map((s) => [s.id, s]));
+    for (const song of imported) {
+      if (existingIds.has(song.id) || nextMap.has(song.id)) {
+        updatedCount += 1;
+      } else {
+        addedCount += 1;
+      }
+      nextMap.set(song.id, song);
+    }
+
+    const nextSongs = Array.from(nextMap.values());
+    const saveResult = savePersonalSongs(nextSongs);
+    if (!saveResult.ok) {
+      setStorageError(saveResult.error || "儲存個人曲目庫失敗。");
+      return {
+        addedCount: 0,
+        updatedCount: 0,
+        ok: false,
+        error: saveResult.error,
+      };
+    }
+
+    setStorageError(null);
+    setPersonalSongs(nextSongs);
+
+    // Sync updated snapshots for any custom songs already referenced in the playlist
+    setPlaylistCustomSongs((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const song of imported) {
+        if (song.id in next) {
+          next[song.id] = song;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+
+    return { addedCount, updatedCount, ok: true };
+  };
+
+  // Delete a song from personal library (preserving snapshot if still used in current playlist)
+  const handleDeletePersonalSong = (songId: string) => {
+    const target = personalSongMap.get(songId);
+    if (target && items.some((it) => !it.t && it.id === songId)) {
+      setPlaylistCustomSongs((prev) => ({ ...prev, [songId]: target }));
+    }
+
+    const nextSongs = personalSongs.filter((s) => s.id !== songId);
+    const saveResult = savePersonalSongs(nextSongs);
+    if (!saveResult.ok) {
+      setStorageError(saveResult.error || "更新個人曲目庫失敗。");
+      return;
+    }
+
+    setStorageError(null);
+    setPersonalSongs(nextSongs);
+  };
+
+  // Save a custom song from the active playlist into the local personal library
+  const handleSaveCustomSongToPersonal = (song: SongWithId) => {
+    handleImportPersonalSongs([song]);
+  };
+
   // Add song to playlist
   const addSong = (song: SongWithId) => {
+    if (isCustomSongId(song.id) || !officialMap.has(song.id)) {
+      setPlaylistCustomSongs((prev) => ({ ...prev, [song.id]: song }));
+    }
     const newItem: PlaylistItem = {
       id: song.id,
       k: song.meta.originalKey,
@@ -291,7 +397,23 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
     ? committedCustomAnalysis.error || null
     : null;
 
-  // Encode payload
+  // Encode payload (include `cs` only when custom songs are actually used in items)
+  const usedCustomSongs = useMemo(() => {
+    const seen = new Set<string>();
+    const list: SongWithId[] = [];
+    for (const item of items) {
+      if (item.t || !isCustomSong(item.id) || seen.has(item.id)) continue;
+      const song = songMap.get(item.id);
+      if (!song) continue;
+      seen.add(item.id);
+      list.push({
+        id: song.id,
+        ...compactSongData(song),
+      });
+    }
+    return list;
+  }, [items, isCustomSong, songMap]);
+
   const encodedData = useMemo(() => {
     const trimmedYtUrl = customYoutubeUrl.trim();
     const payload: PlaylistPayload = {
@@ -300,9 +422,12 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
       s: items,
       ...(enableYoutube ? {} : { yt: false }),
       ...(trimmedYtUrl ? { ytUrl: trimmedYtUrl } : {}),
+      ...(usedCustomSongs.length > 0 ? { cs: usedCustomSongs } : {}),
     };
     return encodePlaylist(payload);
-  }, [title, date, items, enableYoutube, customYoutubeUrl]);
+  }, [title, date, items, enableYoutube, customYoutubeUrl, usedCustomSongs]);
+
+  const isUrlLong = encodedData.length > 8000;
 
   const shareUrl = `${origin}/playlist#data=${encodedData}`;
   const [previewLyrics, setPreviewLyrics] = useState<string | null>(null);
@@ -355,7 +480,7 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
         languages?: { a: string; b?: string };
       }
     >();
-    availableSongs.forEach((s) => {
+    songMap.forEach((s) => {
       outlineMap.set(s.id, {
         titleA: s.meta.title.a,
         titleB: s.meta.title.b,
@@ -413,6 +538,15 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
             挑選詩歌、自訂個別調性、排定段落流程（e.g., V1 ➔ C ➔ V2 ➔ C ➔
             Tag）與樂手備註。所有資料直接壓縮於分享網址中，無需註冊或資料庫即可隨發隨用！
           </p>
+          {isUrlLong && (
+            <div className="inline-flex items-start gap-2 mt-1 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
+              <span>
+                此歌單內嵌了較多自訂曲目資料，目前分享網址較長（約{" "}
+                {encodedData.length.toLocaleString()} 字元），部分通訊軟體或瀏覽器可能會截斷過長網址，仍建議使用「直接預覽歌單」或精簡曲目數量。
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-4">
@@ -478,8 +612,9 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
 
       {/* Two Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Song Catalog (5 cols on lg) */}
-        <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+        {/* Left Column: Song Catalog + Personal Song Library (5 cols on lg) */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Layers className="w-5 h-5 text-indigo-600" />
@@ -565,6 +700,22 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
               </div>
             ))}
           </div>
+          </div>
+
+          <PersonalSongLibrary
+            songs={personalSongs}
+            playlistItems={items}
+            storageError={storageError}
+            onDismissStorageError={() => setStorageError(null)}
+            onImportSongs={handleImportPersonalSongs}
+            onAddSong={addSong}
+            onDeleteSong={handleDeletePersonalSong}
+            onPreviewSong={(song) => {
+              setPreviewSong(song.meta.title.a);
+              setPreviewLyrics(getSongLyrics(song));
+              setShowLyricsModal(true);
+            }}
+          />
         </div>
 
         {/* Right Column: Playlist Arrangement (7 cols on lg) */}
@@ -867,6 +1018,9 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
               <div className="space-y-4">
                 {items.map((item, index) => {
                   const song = item.t ? null : songMap.get(item.id);
+                  const isCustom = !item.t && isCustomSong(item.id);
+                  const isInPersonalLibrary =
+                    isCustom && personalSongMap.has(item.id);
                   const flow = item.flow || [];
                   const customFlowTags = item.customFlow || [];
 
@@ -946,18 +1100,44 @@ export const PlaylistBuilder: React.FC<PlaylistBuilderProps> = ({
                                     : undefined
                                 }
                               >
-                                <div
-                                  className={`font-bold text-slate-900 text-sm ${
-                                    song
-                                      ? "group-hover/title:text-indigo-600 transition-colors"
-                                      : ""
-                                  }`}
-                                >
-                                  {song ? song.meta.title.a : item.id}
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <div
+                                    className={`font-bold text-slate-900 text-sm ${
+                                      song
+                                        ? "group-hover/title:text-indigo-600 transition-colors"
+                                        : ""
+                                    }`}
+                                  >
+                                    {song ? song.meta.title.a : item.id}
+                                  </div>
+                                  {isCustom && (
+                                    <span className="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80 text-[10px] font-semibold">
+                                      自訂曲目
+                                    </span>
+                                  )}
+                                  {isCustom && song && !isInPersonalLibrary && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleSaveCustomSongToPersonal(song);
+                                      }}
+                                      title="將此自訂曲目儲存至本機個人曲目庫"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold transition-colors"
+                                    >
+                                      <BookmarkPlus className="w-3 h-3" />
+                                      <span>存至個人曲目庫</span>
+                                    </button>
+                                  )}
                                 </div>
                                 {song?.meta.title.b && (
                                   <div className="text-[11px] text-slate-400">
                                     {song.meta.title.b}
+                                  </div>
+                                )}
+                                {!song && (
+                                  <div className="text-[11px] text-rose-500">
+                                    找不到此曲目資料
                                   </div>
                                 )}
                               </div>
